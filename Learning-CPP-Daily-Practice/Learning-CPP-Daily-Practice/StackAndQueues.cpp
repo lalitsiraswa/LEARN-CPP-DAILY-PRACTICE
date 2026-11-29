@@ -833,3 +833,76 @@ long long subArrayRanges01(vector<int>& nums) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 402. Remove K Digits
+string removeKdigits(string num, int k) {
+    // Store the total number of digits in the input number.
+    int numberOfDigits = num.size();
+    // If we need to remove all digits, the smallest possible result is "0".
+    if (numberOfDigits == k) {
+        return "0";
+    }
+    // Monotonic increasing stack:
+    // Store digits in increasing order whenever possible.
+    // This helps us remove larger digits that appear before smaller digits.
+    stack<int> increasingDigitsStack;
+    // Traverse each digit of the input number from left to right.
+    for (int currentIndex = 0; currentIndex < numberOfDigits; currentIndex++) {
+        // If the current digit is smaller than the digit at the top of the stack,
+        // removing the previous larger digit can help create a smaller number.
+        //
+        // Continue removing digits while:
+        // 1. The stack is not empty.
+        // 2. The top digit is greater than the current digit.
+        // 3. We still have digits left to remove (k != 0).
+        while (!increasingDigitsStack.empty() && increasingDigitsStack.top() > num[currentIndex] && k != 0) {
+            // Remove the previous larger digit.
+            increasingDigitsStack.pop();
+            // Decrease the number of digits that still need to be removed.
+            k -= 1;
+        }
+        // If the stack is empty and the current digit is '0',
+        // skip it to avoid leading zeros in the resulting number.
+        if (increasingDigitsStack.empty() && num[currentIndex] == '0') {
+            continue;
+        }
+        // Add the current digit to the stack.
+        increasingDigitsStack.push(num[currentIndex]);
+    }
+    // If we still need to remove digits after processing the entire number,
+    // remove digits from the end of the stack.
+    //
+    // This handles cases where the digits are already in increasing order
+    // and the previous loop could not remove enough digits.
+    while (k != 0 && !increasingDigitsStack.empty()) {
+        // Remove the last digit from the stack.
+        increasingDigitsStack.pop();
+        // Decrease the remaining removal count.
+        k -= 1;
+    }
+    // This string will store the final result.
+    string result;
+    // Extract all remaining digits from the stack.
+    // Since a stack follows LIFO order, the digits are extracted
+    // in reverse order.
+    while (!increasingDigitsStack.empty()) {
+        // Get the digit at the top of the stack.
+        char currentDigit = increasingDigitsStack.top();
+        // Append the digit to the result string.
+        result.push_back(currentDigit);
+        // Remove the processed digit from the stack.
+        increasingDigitsStack.pop();
+    }
+    // Reverse the extracted digits to restore their original order.
+    reverse(result.begin(), result.end());
+    // If no digits remain, return "0".
+    // Otherwise, return the final smallest number.
+    return result.empty() ? "0" : result;
+}
+
+//int main(){
+//    string num = "1432219";
+//    cout << removeKdigits(num, 3) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
