@@ -906,3 +906,138 @@ string removeKdigits(string num, int k) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 155. Min Stack
+// Time Limit Exceeded
+class MinStackTimeLimitExceed {
+public:
+    stack<int> stk;
+    stack<int> helper;
+    MinStackTimeLimitExceed() {}
+    
+    void push(int value) {
+        stk.push(value);
+    }
+    
+    void pop() {
+        if(!stk.empty()){
+            stk.pop();
+        }
+    }
+    
+    int top() {
+        return stk.top();
+    }
+    
+    int getMin() {
+        int minElement = INT_MAX;
+        while(!stk.empty()){
+            minElement = min(minElement, stk.top());
+            helper.push(stk.top());
+            stk.pop();
+        }
+        while(!helper.empty()){
+            stk.push(helper.top());
+            helper.pop();
+        }
+        return minElement;
+    }
+};
+
+//----------------------------------------------//
+class MinStackUsingTwoStack {
+public:
+    // Stores all the elements pushed into the stack.
+    stack<int> mainStack;
+    // Stores the minimum element at each corresponding stack position.
+    // Each element represents the minimum value from the bottom
+    // of the stack up to the current position.
+    stack<int> minimumStack;
+    MinStackUsingTwoStack() {}
+    // Push the given value into the stack.
+    void push(int value) {
+        // Push the value into the main stack.
+        mainStack.push(value);
+        // If the minimum stack is empty, the current value
+        // will be the minimum element.
+        if (minimumStack.empty()) {
+            minimumStack.push(value);
+        }
+        else {
+            // Compare the current value with the previous minimum.
+            // Store whichever value is smaller.
+            // This ensures that minimumStack.top() always
+            // contains the minimum element of the stack.
+            minimumStack.push(min(minimumStack.top(), value));
+        }
+    }
+    // Remove the top element from both stacks.
+    void pop() {
+        // Remove the top element from the main stack.
+        mainStack.pop();
+        // Remove the corresponding minimum value.
+        // This maintains synchronization between both stacks.
+        minimumStack.pop();
+    }
+    // Return the top element of the main stack.
+    int top() {
+        return mainStack.top();
+    }
+    // Return the minimum element currently present in the stack.
+    int getMin() {
+        return minimumStack.top();
+    }
+};
+
+//----------------------------------------------//
+class MinStackUsingVectorPair {
+public:
+    // Stores pairs of values:
+    // first  -> Actual element pushed into the stack.
+    // second -> Minimum element in the stack up to this position.
+    vector<pair<int, int>> stackElements;
+    MinStackUsingVectorPair() {}
+    // Push the given value into the stack.
+    void push(int value) {
+        // If the vector is empty, the current value itself
+        // will be the minimum element.
+        if (stackElements.empty()) {
+            stackElements.push_back(pair<int, int>{value, value});
+        }
+        else {
+            // Store the current value along with the minimum
+            // between the current value and the previous minimum.
+            //
+            // stackElements.back().second gives the minimum
+            // element stored at the previous position.
+            stackElements.push_back(
+                pair<int, int>{value, min(value, stackElements.back().second)}
+            );
+        }
+    }
+    // Remove the top element from the stack.
+    void pop() {
+        stackElements.pop_back();
+    }
+    // Return the actual top element of the stack.
+    int top() {
+        return stackElements.back().first;
+    }
+    // Return the minimum element currently present in the stack.
+    int getMin() {
+        return stackElements.back().second;
+    }
+};
+
+//int main(){
+//    MinStackUsingVectorPair* minStack = new MinStackUsingVectorPair();
+//    minStack->push(-2);
+//    minStack->push(0);
+//    minStack->push(-1);
+//    cout << minStack->getMin() << endl;
+//    cout << minStack->top() << endl;
+//    minStack->pop();
+//    cout << minStack->getMin() << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
