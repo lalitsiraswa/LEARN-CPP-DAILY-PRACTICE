@@ -1041,3 +1041,158 @@ public:
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 735. Asteroid Collision
+vector<int> asteroidCollision(vector<int>& asteroids) {
+    // Stores the final remaining asteroids in their original order.
+    vector<int> remainingAsteroids;
+    // Stack helps us track asteroids that are still alive.
+    stack<int> asteroidStack;
+    int totalAsteroids = asteroids.size();
+    // Traverse all the asteroids from left to right.
+    for (int i = 0; i < totalAsteroids; i++) {
+        // Tracks whether the current asteroid gets destroyed.
+        bool isCurrentAsteroidDestroyed = false;
+        // Get the current asteroid.
+        // Positive value  -> Moving right.
+        // Negative value  -> Moving left.
+        int currentAsteroid = asteroids[i];
+        // Collision is possible only when:
+        // 1. The stack is not empty.
+        // 2. The current asteroid is moving left (negative).
+        //
+        // This is because a collision happens when a previous
+        // asteroid moves right and the current asteroid moves left.
+        if (!asteroidStack.empty() && currentAsteroid < 0) {
+            // Get the absolute size of the current asteroid.
+            // abs() removes the negative sign.
+            int currentAsteroidSize = abs(currentAsteroid);
+            // Keep checking for collisions with previous asteroids.
+            while (!asteroidStack.empty()) {
+                // If the top asteroid is also moving left,
+                // no collision is possible with the current asteroid.
+                if (asteroidStack.top() < 0) {
+                    break;
+                }
+                // Both asteroids have equal sizes.
+                // Therefore, both asteroids get destroyed.
+                if (asteroidStack.top() == currentAsteroidSize) {
+                    // Remove the previous asteroid from the stack.
+                    asteroidStack.pop();
+                    // Mark the current asteroid as destroyed.
+                    isCurrentAsteroidDestroyed = true;
+                    // No further collision checks are required.
+                    break;
+                }
+                // The previous asteroid is larger than the current asteroid.
+                // Therefore, the current asteroid gets destroyed.
+                if (asteroidStack.top() > currentAsteroidSize) {
+                    // Mark the current asteroid as destroyed.
+                    isCurrentAsteroidDestroyed = true;
+                    // The current asteroid cannot destroy any more asteroids.
+                    break;
+                }
+                // The current asteroid is larger than the previous asteroid.
+                // Therefore, the previous asteroid gets destroyed.
+                // Continue checking for another possible collision.
+                asteroidStack.pop();
+            }
+        }
+        // If the current asteroid survives all possible collisions,
+        // push it into the stack.
+        if (!isCurrentAsteroidDestroyed) {
+            asteroidStack.push(currentAsteroid);
+        }
+    }
+    // Transfer all surviving asteroids from the stack into the vector.
+    // Stack follows LIFO order, so the elements will be reversed.
+    while (!asteroidStack.empty()) {
+        remainingAsteroids.push_back(asteroidStack.top());
+        asteroidStack.pop();
+    }
+    // Restore the original left-to-right order of the asteroids.
+    reverse(remainingAsteroids.begin(), remainingAsteroids.end());
+    return remainingAsteroids;
+}
+
+//----------------------------------------------//
+// 735. Asteroid Collision - Optimized
+vector<int> asteroidCollisionOptimization(vector<int>& asteroids) {
+    // Stores the asteroids that survive all collisions.
+    stack<int> asteroidStack;
+    // Total number of asteroids.
+    int totalAsteroids = asteroids.size();
+    // Traverse all asteroids from left to right.
+    for (int i = 0; i < totalAsteroids; i++) {
+        // Tracks whether the current asteroid gets destroyed.
+        bool isCurrentAsteroidDestroyed = false;
+        // Get the current asteroid.
+        // Positive value -> Moving right.
+        // Negative value -> Moving left.
+        int currentAsteroid = asteroids[i];
+        // A collision is possible only when:
+        // 1. The stack is not empty.
+        // 2. The current asteroid is moving left.
+        if (!asteroidStack.empty() && currentAsteroid < 0) {
+            // Get the absolute size of the current asteroid.
+            int currentAsteroidSize = abs(currentAsteroid);
+            // Check for collisions with previously surviving asteroids.
+            while (!asteroidStack.empty()) {
+                // If the top asteroid is moving left,
+                // no collision is possible.
+                if (asteroidStack.top() < 0) {
+                    break;
+                }
+                // Both asteroids have equal sizes.
+                // Therefore, both asteroids get destroyed.
+                if (asteroidStack.top() == currentAsteroidSize) {
+                    // Destroy the previous asteroid.
+                    asteroidStack.pop();
+                    // Mark the current asteroid as destroyed.
+                    isCurrentAsteroidDestroyed = true;
+                    break;
+                }
+                // Previous asteroid is larger.
+                // Therefore, the current asteroid gets destroyed.
+                if (asteroidStack.top() > currentAsteroidSize) {
+                    isCurrentAsteroidDestroyed = true;
+                    break;
+                }
+                // Current asteroid is larger.
+                // Therefore, destroy the previous asteroid
+                // and continue checking for further collisions.
+                asteroidStack.pop();
+            }
+        }
+        // If the current asteroid survives all collisions,
+        // push it into the stack.
+        if (!isCurrentAsteroidDestroyed) {
+            asteroidStack.push(currentAsteroid);
+        }
+    }
+    // Update the total number of surviving asteroids.
+    totalAsteroids = asteroidStack.size();
+    // Create a vector of the exact size required.
+    vector<int> remainingAsteroids(totalAsteroids);
+    // Transfer surviving asteroids into the vector.
+    // Since stack follows LIFO order, insert elements
+    // from the last index towards the first index.
+    while (!asteroidStack.empty()) {
+        remainingAsteroids[--totalAsteroids] = asteroidStack.top();
+        asteroidStack.pop();
+    }
+    // Return the surviving asteroids in their original order.
+    return remainingAsteroids;
+}
+
+//int main(){
+////    vector<int> asteroids = {3, 5, -6, 2, -1, 4};
+//    vector<int> asteroids = {-2, -1, 1, 2};
+//    vector<int> remainingAsteroids = asteroidCollision(asteroids);
+//    for(auto item : remainingAsteroids){
+//        cout << item << " ";
+//    }
+//    cout << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
