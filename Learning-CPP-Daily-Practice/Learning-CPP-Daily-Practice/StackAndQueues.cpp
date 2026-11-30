@@ -1196,3 +1196,186 @@ vector<int> asteroidCollisionOptimization(vector<int>& asteroids) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Celebrity Problem - GFG
+int celebrity(vector<vector<int>>& matrix) {
+    // Get the total number of people (rows and columns).
+    int totalPeople = matrix.size();
+    int totalColumns = matrix[0].size();
+    // Consider each person as a potential celebrity.
+    for (int potentialCelebrity = 0; potentialCelebrity < totalPeople; potentialCelebrity++) {
+        // Tracks whether the current person fails to satisfy
+        // any of the celebrity conditions.
+        bool isNotCelebrity = false;
+        // CONDITION 1:
+        // A celebrity does not know any other person.
+        // Check the entire row of the potential celebrity.
+        for (int person = 0; person < totalColumns; person++) {
+            // A person is considered to know themselves.
+            // Ignore the diagonal element.
+            if (potentialCelebrity == person) {
+                continue;
+            }
+            // If the potential celebrity knows someone,
+            // they cannot be a celebrity.
+            if (matrix[potentialCelebrity][person] == 1) {
+                isNotCelebrity = true;
+                break;
+            }
+        }
+        // Only check the second condition if the first condition
+        // is satisfied.
+        if (!isNotCelebrity) {
+            // CONDITION 2:
+            // Everyone else must know the potential celebrity.
+            // Check the entire column of the potential celebrity.
+            for (int person = 0; person < totalPeople; person++) {
+                // If even one person does not know the potential celebrity,
+                // they cannot be a celebrity.
+                if (matrix[person][potentialCelebrity] == 0) {
+                    isNotCelebrity = true;
+                    break;
+                }
+            }
+            // If both conditions are satisfied,
+            // the current person is the celebrity.
+            if (!isNotCelebrity) {
+                return potentialCelebrity;
+            }
+        }
+    }
+    // No celebrity exists in the given matrix.
+    return -1;
+}
+
+//----------------------------------------------//
+// Celebrity Problem - GFG (Optimized Traversal)
+int celebrity01(vector<vector<int>>& matrix) {
+    // Get the total number of people (rows and columns).
+    int totalPeople = matrix.size();
+    int totalColumns = matrix[0].size();
+    // Consider each person as a potential celebrity.
+    int potentialCelebrity = 0;
+    while (potentialCelebrity < totalPeople) {
+        // Two pointers to check the potential celebrity's row
+        // from both ends towards the center.
+        int leftColumn = 0;
+        int rightColumn = totalColumns - 1;
+        // Tracks whether the current person fails
+        // any of the celebrity conditions.
+        bool isNotCelebrity = false;
+        // CONDITION 1:
+        // A celebrity must not know anybody else.
+        // Check the current person's row from both ends.
+        while (leftColumn <= rightColumn) {
+            // Ignore the diagonal element because a person
+            // does not need to be checked against themselves.
+            if (potentialCelebrity == leftColumn) {
+                leftColumn += 1;
+                continue;
+            }
+            // Ignore the diagonal element from the right side.
+            if (potentialCelebrity == rightColumn) {
+                rightColumn -= 1;
+                continue;
+            }
+            // If the potential celebrity knows either person
+            // at the left or right position, they cannot
+            // be a celebrity.
+            if (matrix[potentialCelebrity][leftColumn] == 1 || matrix[potentialCelebrity][rightColumn] == 1) {
+                isNotCelebrity = true;
+                break;
+            }
+            // Move both pointers towards the center.
+            leftColumn += 1;
+            rightColumn -= 1;
+        }
+        // Only check the second condition if the first condition
+        // is satisfied.
+        if (!isNotCelebrity) {
+            // Two pointers to check the potential celebrity's column
+            // from the top and bottom towards the center.
+            int topRow = 0;
+            int bottomRow = totalPeople - 1;
+            // CONDITION 2:
+            // Everyone else must know the potential celebrity.
+            while (topRow <= bottomRow) {
+                // If either the top person or bottom person
+                // does not know the potential celebrity,
+                // they cannot be a celebrity.
+                if (matrix[topRow][potentialCelebrity] == 0 || matrix[bottomRow][potentialCelebrity] == 0) {
+                    isNotCelebrity = true;
+                    break;
+                }
+                // Move both pointers towards the center.
+                topRow += 1;
+                bottomRow -= 1;
+            }
+            // If both conditions are satisfied,
+            // the current person is the celebrity.
+            if (!isNotCelebrity) {
+                return potentialCelebrity;
+            }
+        }
+        // Try the next person as a potential celebrity.
+        potentialCelebrity += 1;
+    }
+    // No celebrity exists in the given matrix.
+    return -1;
+}
+
+//----------------------------------------------//
+// Celebrity Problem - GFG
+// Optimized Approach: Two Pointer / Elimination Technique
+int celebrityOptimize(vector<vector<int>>& matrix) {
+    // Get the total number of people.
+    int totalPeople = matrix.size();
+    // Initialize two pointers.
+    // startRow represents the first potential celebrity.
+    // endRow represents the last potential celebrity.
+    int startRow = 0;
+    int endRow = totalPeople - 1;
+    // PHASE 1: Eliminate people who cannot be celebrities.
+    while (startRow < endRow) {
+        // If startRow knows endRow,
+        // startRow cannot be a celebrity.
+        if (matrix[startRow][endRow] == 1) {
+            // Eliminate startRow and move to the next person.
+            startRow += 1;
+        }
+        else {
+            // If startRow does not know endRow,
+            // endRow cannot be a celebrity.
+            endRow -= 1;
+        }
+    }
+    // After elimination, both pointers meet at one person.
+    // This person is our potential celebrity.
+    // PHASE 2: Verify whether the potential celebrity
+    // satisfies both celebrity conditions.
+    for (int person = 0; person < totalPeople; person++) {
+        // Ignore the diagonal element.
+        if (person == startRow) {
+            continue;
+        }
+        // CONDITION 1:
+        // Everyone else must know the potential celebrity.
+        //
+        // CONDITION 2:
+        // The potential celebrity must not know anyone else.
+        if (matrix[person][startRow] == 0 || matrix[startRow][person] == 1) {
+            // The potential celebrity fails at least one condition.
+            return -1;
+        }
+    }
+    // Both conditions are satisfied.
+    return startRow;
+}
+
+//int main(){
+//    vector<vector<int>> mat = {{0, 1, 1, 0}, {0, 0, 0, 0}, {0, 1, 0, 0}, {1, 1, 0, 0}};
+//    cout << celebrityOptimize(mat) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
+
