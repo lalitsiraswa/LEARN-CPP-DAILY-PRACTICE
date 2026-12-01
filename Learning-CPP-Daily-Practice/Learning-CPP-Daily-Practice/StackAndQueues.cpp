@@ -1378,4 +1378,218 @@ int celebrityOptimize(vector<vector<int>>& matrix) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 146. LRU Cache
+class DoublyLinkedListNode {
+public:
+    int key, value;
+    // Pointer to the previous node in the doubly linked list.
+    DoublyLinkedListNode* previous;
+    // Pointer to the next node in the doubly linked list.
+    DoublyLinkedListNode* next;
+    // Default constructor.
+    DoublyLinkedListNode() : key(0), value(0), previous(nullptr), next(nullptr) {}
+    // Parameterized constructor to initialize key and value.
+    DoublyLinkedListNode(int key, int value) : key(key), value(value), previous(nullptr), next(nullptr) {}
+};
 
+// Helper function to print all values in the doubly linked list.
+void printDoublyLinkedList(DoublyLinkedListNode* head) {
+    // Start traversal from the head node.
+    DoublyLinkedListNode* currentNode = head;
+    cout << endl;
+    // Traverse the linked list until the end.
+    while (currentNode != nullptr) {
+        // Print the value stored in the current node.
+        cout << currentNode->value << " -> ";
+        // Move to the next node.
+        currentNode = currentNode->next;
+    }
+    cout << endl;
+}
+
+class LRUCache {
+public:
+    // Maximum number of key-value pairs the cache can store.
+    int capacity = 0;
+    // Head points to the most recently used node.
+    DoublyLinkedListNode* head = nullptr;
+    // Tail points to the least recently used node.
+    DoublyLinkedListNode* tail = nullptr;
+    // Hash Map stores:
+    // Key   -> Cache key.
+    // Value -> Address of the corresponding doubly linked list node.
+    //
+    // This allows us to find any node in O(1) average time.
+    unordered_map<int, DoublyLinkedListNode*> cacheMap;
+    // Tracks the current number of nodes present in the cache.
+    int currentSize = 0;
+    // Constructor to initialize the cache capacity.
+    LRUCache(int capacity) {
+        this->capacity = capacity;
+    }
+    // Retrieve the value associated with the given key.
+    int get(int key) {
+        // Check whether the requested key exists in the cache.
+        if (cacheMap.count(key)) {
+            // Get the address of the node associated with the key.
+            DoublyLinkedListNode* currentNode = cacheMap[key];
+            // Store the next and previous nodes of the current node.
+            DoublyLinkedListNode* nextNode = currentNode->next;
+            DoublyLinkedListNode* previousNode = currentNode->previous;
+            // CASE 1: Current node is already the HEAD.
+            if (previousNode == nullptr) {
+                // The node is already the most recently used node.
+                // No rearrangement is required.
+                return currentNode->value;
+            }
+            // CASE 2: Current node is in the MIDDLE.
+            //
+            // Both previous and next nodes exist.
+            // Disconnect the current node from its existing position.
+            else if (nextNode != nullptr && previousNode != nullptr) {
+                // Connect the previous node directly to the next node.
+                previousNode->next = nextNode;
+                // Update the previous pointer of the next node.
+                nextNode->previous = previousNode;
+                // Move the current node to the beginning of the list.
+                currentNode->next = head;
+                // Make the old head point back to the current node.
+                head->previous = currentNode;
+                // Since this node becomes the new head,
+                // its previous pointer must be nullptr.
+                currentNode->previous = nullptr;
+                // Update the head pointer.
+                head = currentNode;
+            }
+            // CASE 3: Current node is the TAIL.
+            //
+            // The next pointer is nullptr, which means
+            // this node is the least recently used node.
+            else if (nextNode == nullptr) {
+                // Move the tail pointer to the previous node.
+                tail = previousNode;
+                // Disconnect the previous node from the current node.
+                previousNode->next = nullptr;
+                // Move the current node to the beginning of the list.
+                currentNode->next = head;
+                // Make the old head point back to the current node.
+                head->previous = currentNode;
+                // The new head should not have a previous node.
+                currentNode->previous = nullptr;
+                // Update the head pointer.
+                head = currentNode;
+            }
+            // Return the value stored in the requested node.
+            return currentNode->value;
+        }
+        // If the key does not exist in the cache, return -1.
+        return -1;
+    }
+    // Insert a new key-value pair or update an existing key.
+    void put(int key, int value) {
+        // CASE 1: Key already exists in the cache.
+        if (cacheMap.count(key)) {
+            // Update the value of the existing node.
+            cacheMap[key]->value = value;
+            // Get the address of the existing node.
+            DoublyLinkedListNode* currentNode = cacheMap[key];
+            // Store the next and previous nodes.
+            DoublyLinkedListNode* nextNode = currentNode->next;
+            DoublyLinkedListNode* previousNode = currentNode->previous;
+            // CASE 1.1: Current node is already the HEAD.
+            if (previousNode == nullptr) {
+                // It is already the most recently used node.
+                // No rearrangement is required.
+                return;
+            }
+            // CASE 1.2: Current node is in the MIDDLE.
+            else if (nextNode != nullptr && previousNode != nullptr) {
+                // Disconnect the current node from its existing position.
+                previousNode->next = nextNode;
+                nextNode->previous = previousNode;
+                // Move the current node to the beginning of the list.
+                currentNode->next = head;
+                head->previous = currentNode;
+                // Update the previous pointer of the current node.
+                currentNode->previous = nullptr;
+                // Update the head pointer.
+                head = currentNode;
+            }
+            // CASE 1.3: Current node is the TAIL.
+            else if (nextNode == nullptr) {
+                // Update the tail pointer to the previous node.
+                tail = previousNode;
+                // Disconnect the current node from the tail position.
+                previousNode->next = nullptr;
+                // Move the current node to the beginning of the list.
+                currentNode->next = head;
+                head->previous = currentNode;
+                // The new head should have no previous node.
+                currentNode->previous = nullptr;
+                // Update the head pointer.
+                head = currentNode;
+            }
+        }
+        // CASE 2: Key does not exist in the cache.
+        else {
+            // Create a new doubly linked list node
+            // containing the given key and value.
+            DoublyLinkedListNode* newNode = new DoublyLinkedListNode(key, value);
+            // Store the new node's address in the Hash Map.
+            cacheMap[key] = newNode;
+            // If the linked list is empty,
+            // the new node becomes both head and tail.
+            if (head == nullptr) {
+                head = newNode;
+                tail = newNode;
+            }
+            else {
+                // Insert the new node at the beginning of the list.
+                // The new node becomes the most recently used node.
+                newNode->next = head;
+                // Make the previous head point back to the new node.
+                head->previous = newNode;
+                // Update the head pointer.
+                head = newNode;
+            }
+            // Increase the current number of nodes in the cache.
+            currentSize += 1;
+            // Check whether the cache has exceeded its capacity.
+            if (currentSize > capacity) {
+                // Reduce the current size because one node will be removed.
+                currentSize -= 1;
+                // Get the address of the least recently used node.
+                DoublyLinkedListNode* leastRecentlyUsedNode = tail;
+                // Move the tail pointer to the previous node.
+                tail = leastRecentlyUsedNode->previous;
+                // The new tail node should not point to any next node.
+                tail->next = nullptr;
+                // Disconnect the old tail node from the linked list.
+                leastRecentlyUsedNode->previous = nullptr;
+                // Remove the evicted node's key from the Hash Map.
+                cacheMap.erase(leastRecentlyUsedNode->key);
+                // Free the memory occupied by the evicted node.
+                delete leastRecentlyUsedNode;
+            }
+        }
+    }
+};
+
+//int main(){
+//    LRUCache* lruCache = new LRUCache(2);
+//    lruCache->put(1, 1);
+//    lruCache->put(2, 2);
+////    lruCache->put(3, 3);
+////    lruCache->put(4, 4);
+////    lruCache->put(5, 5);
+//    printDoublyLinkedList(lruCache->head);
+//    cout << lruCache->get(1);
+//    printDoublyLinkedList(lruCache->head);
+////    cout << lruCache->get(2);
+//    printDoublyLinkedList(lruCache->head);
+//    lruCache->put(3, 3);
+//    printDoublyLinkedList(lruCache->head);
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
