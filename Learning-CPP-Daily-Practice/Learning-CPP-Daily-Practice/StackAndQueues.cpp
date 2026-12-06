@@ -1,4 +1,5 @@
 #include<iostream>
+#include<map>
 using namespace std;
 
 //----------------------------------------------//----------------------------------------------//
@@ -1589,6 +1590,246 @@ public:
 //    printDoublyLinkedList(lruCache->head);
 //    lruCache->put(3, 3);
 //    printDoublyLinkedList(lruCache->head);
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
+// LeetCode 460. LFU (Least Frequently Used) Cache
+// Stores key-value pairs and evicts the entry with the lowest access frequency.
+// Ties in frequency are broken by evicting the least recently used entry.
+class CacheNode {
+public:
+    int key;
+    int value;
+    int frequency;          // Number of times this entry has been accessed
+    CacheNode* nextNode;    // Pointer to the next node in the doubly linked list
+    CacheNode* previousNode;// Pointer to the previous node in the doubly linked list
+    // Default constructor
+    CacheNode() : key(0), value(0), frequency(0), nextNode(nullptr), previousNode(nullptr) {}
+    // Constructor for a newly inserted node (starts with frequency = 1)
+    CacheNode(int key, int value) : key(key), value(value), frequency(1), nextNode(nullptr), previousNode(nullptr) {}
+};
+
+class FrequencyList {
+public:
+    CacheNode* headNode; // Front of the list: most recently used node at this frequency
+    CacheNode* tailNode; // Back of the list: least recently used node at this frequency
+    FrequencyList() : headNode(nullptr), tailNode(nullptr) {}
+    FrequencyList(CacheNode* headNode, CacheNode* tailNode): headNode(headNode), tailNode(tailNode) {}
+};
+
+// Prints node values starting from a given list head pointer
+void printList(CacheNode* headNode) {
+    CacheNode* currentNode = headNode;
+    cout << endl;
+    while (currentNode != nullptr) {
+        cout << currentNode->value << " -> ";
+        currentNode = currentNode->nextNode;
+    }
+    cout << endl;
+}
+
+class LFUCache {
+public:
+    int maxCapacity;                      // Maximum number of entries allowed in the cache
+    int minFrequency;                     // Lowest frequency currently present in the cache
+    int currentSize;                      // Current number of entries stored in the cache
+    map<int, CacheNode*> keyNodeMap;      // Maps key -> corresponding CacheNode pointer
+    map<int, FrequencyList*> freqListMap; // Maps frequency -> doubly linked list of nodes with that frequency
+    // Initializes LFUCache with a given capacity
+    LFUCache(int capacity) {
+        this->maxCapacity = capacity;
+        currentSize = 0;
+        minFrequency = 0;
+    }
+    // Returns the value for `key` if present (and increments its frequency), else -1
+    int get(int key) {
+        // Nothing can be retrieved if capacity is non-positive
+        if (maxCapacity <= 0) {
+            return -1;
+        }
+        // Check if the key exists in the cache
+        if (keyNodeMap.count(key)) {
+            CacheNode* currentNode = keyNodeMap[key];
+            int oldFrequency = currentNode->frequency;
+            FrequencyList* oldFrequencyList = freqListMap[oldFrequency];
+            CacheNode* previousNode = currentNode->previousNode;
+            CacheNode* nextNode = currentNode->nextNode;
+            // Case 1: currentNode is at the head of its frequency list
+            if (previousNode == nullptr) {
+                oldFrequencyList->headNode = nextNode;
+                if (nextNode != nullptr) {
+                    // Promote nextNode to become the new head
+                    nextNode->previousNode = nullptr;
+                } else {
+                    // currentNode was the only node in this list; clear tailNode and erase the empty bucket
+                    oldFrequencyList->tailNode = nullptr;
+                    freqListMap.erase(oldFrequency);
+                    // If this was the minimum frequency bucket, increment minFrequency
+                    if (minFrequency == oldFrequency) {
+                        minFrequency += 1;
+                    }
+                }
+            }
+            // Case 2: currentNode is in the middle between two nodes
+            else if (nextNode != nullptr && previousNode != nullptr) {
+                previousNode->nextNode = nextNode;
+                nextNode->previousNode = previousNode;
+            }
+            // Case 3: currentNode is at the tail of its frequency list
+            else if (nextNode == nullptr) {
+                previousNode->nextNode = nullptr;
+                oldFrequencyList->tailNode = previousNode;
+            }
+            // Detach links and increment currentNode's frequency
+            currentNode->previousNode = nullptr;
+            currentNode->nextNode = nullptr;
+            currentNode->frequency += 1;
+            // Insert currentNode at the head of the (oldFrequency + 1) list
+            FrequencyList* nextFrequencyList = freqListMap[currentNode->frequency];
+            if (nextFrequencyList == nullptr) {
+                // Create a new frequency list with currentNode as both head and tail
+                freqListMap[currentNode->frequency] = new FrequencyList(currentNode, currentNode);
+            } else {
+                // Link currentNode before the current headNode
+                currentNode->nextNode = nextFrequencyList->headNode;
+                nextFrequencyList->headNode->previousNode = currentNode;
+                nextFrequencyList->headNode = currentNode;
+            }
+            return currentNode->value;
+        }
+        // Key not found
+        return -1;
+    }
+    // Inserts a new key-value pair or updates an existing key's value
+    void put(int key, int value) {
+        // Ignore operations if capacity is non-positive
+        if (maxCapacity <= 0) {
+            return;
+        }
+        // Branch 1: Key already exists — update value and move node to frequency + 1
+        if (keyNodeMap.count(key)) {
+            CacheNode* currentNode = keyNodeMap[key];
+            int oldFrequency = currentNode->frequency;
+            FrequencyList* oldFrequencyList = freqListMap[oldFrequency];
+            // Update value in place
+            currentNode->value = value;
+            CacheNode* previousNode = currentNode->previousNode;
+            CacheNode* nextNode = currentNode->nextNode;
+            // Unlink currentNode when it is at the head
+            if (previousNode == nullptr) {
+                oldFrequencyList->headNode = nextNode;
+                if (nextNode != nullptr) {
+                    nextNode->previousNode = nullptr;
+                } else {
+                    oldFrequencyList->tailNode = nullptr;
+                    freqListMap.erase(oldFrequency);
+                    if (minFrequency == oldFrequency) {
+                        minFrequency += 1;
+                    }
+                }
+            }
+            // Unlink currentNode when it is in the middle
+            else if (nextNode != nullptr && previousNode != nullptr) {
+                previousNode->nextNode = nextNode;
+                nextNode->previousNode = previousNode;
+            }
+            // Unlink currentNode when it is at the tail
+            else if (nextNode == nullptr) {
+                previousNode->nextNode = nullptr;
+                oldFrequencyList->tailNode = previousNode;
+            }
+            // Reset pointers and increment frequency
+            currentNode->previousNode = nullptr;
+            currentNode->nextNode = nullptr;
+            currentNode->frequency += 1;
+            // Insert into the new frequency list at the head
+            FrequencyList* nextFrequencyList = freqListMap[currentNode->frequency];
+            if (nextFrequencyList == nullptr) {
+                freqListMap[currentNode->frequency] = new FrequencyList(currentNode, currentNode);
+            } else {
+                currentNode->nextNode = nextFrequencyList->headNode;
+                nextFrequencyList->headNode->previousNode = currentNode;
+                nextFrequencyList->headNode = currentNode;
+            }
+        }
+        // Branch 2: New key — evict if full, then insert with frequency = 1
+        else {
+            // Evict the least recently used node from the minFrequency list if at capacity
+            if (currentSize == maxCapacity) {
+                FrequencyList* minFrequencyList = freqListMap[minFrequency];
+                CacheNode* nodeToEvict = minFrequencyList->tailNode;
+                CacheNode* previousNode = nodeToEvict->previousNode;
+                if (previousNode != nullptr) {
+                    // Update tailNode to the preceding node
+                    previousNode->nextNode = nullptr;
+                    minFrequencyList->tailNode = previousNode;
+                } else {
+                    // nodeToEvict was the only node in minFrequency; clear pointers and remove bucket
+                    minFrequencyList->headNode = nullptr;
+                    minFrequencyList->tailNode = nullptr;
+                    freqListMap.erase(minFrequency);
+                }
+                // Clean up node pointers, erase map entry, free memory, and update size
+                nodeToEvict->previousNode = nullptr;
+                nodeToEvict->nextNode = nullptr;
+                keyNodeMap.erase(nodeToEvict->key);
+                delete nodeToEvict;
+                currentSize -= 1;
+            }
+            // Allocate new node with frequency = 1 and reset minFrequency to 1
+            CacheNode* newNode = new CacheNode(key, value);
+            minFrequency = 1;
+            keyNodeMap[key] = newNode;
+            currentSize += 1;
+            // Insert newNode at the head of the frequency-1 list
+            FrequencyList* freqOneList = freqListMap[1];
+            if (freqOneList == nullptr) {
+                freqListMap[1] = new FrequencyList(newNode, newNode);
+            } else {
+                newNode->nextNode = freqOneList->headNode;
+                freqOneList->headNode->previousNode = newNode;
+                freqOneList->headNode = newNode;
+            }
+        }
+    }
+};
+
+// Safely prints the list for a given frequency if that bucket exists
+void printFreqBucket(LFUCache* lfuCache, int frequency) {
+    if (lfuCache->freqListMap.count(frequency) && lfuCache->freqListMap[frequency] != nullptr) {
+        printList(lfuCache->freqListMap[frequency]->headNode);
+    } else {
+        cout << endl << "[Frequency " << frequency << " list is empty]" << endl;
+    }
+}
+
+//int main() {
+//    LFUCache* lfuCache = new LFUCache(2);
+//    // Insert keys 1 and 2; both start at frequency 1 (2 is headNode, 1 is tailNode)
+//    lfuCache->put(1, 1);
+//    lfuCache->put(2, 2);
+//    printFreqBucket(lfuCache, 1);
+//    // Access key 1 -> returns 1 and moves key 1 from frequency 1 to frequency 2
+//    cout << lfuCache->get(1) << endl;
+//    printFreqBucket(lfuCache, 1);
+//    printFreqBucket(lfuCache, 2);
+//    // Cache is at capacity 2 -> evicts tailNode at minFrequency (key 2), then inserts key 3 at freq 1
+//    lfuCache->put(3, 3);
+//    printFreqBucket(lfuCache, 1);
+//    printFreqBucket(lfuCache, 2);
+//    // Key 2 was evicted -> returns -1
+//    cout << lfuCache->get(2) << endl;
+//    printFreqBucket(lfuCache, 1);
+//    printFreqBucket(lfuCache, 2);
+//    // Access key 3 -> returns 3 and moves key 3 from frequency 1 to frequency 2
+//    cout << lfuCache->get(3) << endl;
+//    // printFreqBucket(lfuCache, 1);
+//    printFreqBucket(lfuCache, 2);
+//    // lfuCache->put(4, 4);
+//    // printFreqBucket(lfuCache, 1);
+//    // printFreqBucket(lfuCache, 2);
+//    delete lfuCache;
 //    return 0;
 //}
 
