@@ -133,3 +133,161 @@ bool canJumpTuf(vector<int>& nums) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 678. Valid Parenthesis String
+// RECURSION - Time Limit Exceeded
+bool checkValidStringHelper(string& s, int currentIndex, int parentesisBalance){
+    if(currentIndex == s.size()){
+        return parentesisBalance == 0;
+    }
+    if(parentesisBalance < 0){
+        return false;
+    }
+    bool answer = false;
+    if(s[currentIndex] == '('){
+        answer = checkValidStringHelper(s, currentIndex + 1, parentesisBalance + 1);
+    }
+    else if(s[currentIndex] == ')'){
+        answer = checkValidStringHelper(s, currentIndex + 1, parentesisBalance - 1);
+    }
+    else if(s[currentIndex] == '*'){
+        answer = checkValidStringHelper(s, currentIndex + 1, parentesisBalance + 1) || checkValidStringHelper(s, currentIndex + 1, parentesisBalance - 1) || checkValidStringHelper(s, currentIndex + 1, parentesisBalance);
+        
+    }
+    return answer;
+}
+
+bool checkValidString(string s) {
+    return checkValidStringHelper(s, 0, 0);
+}
+
+//----------------------------------------------//
+// MEMOIZATION
+bool checkValidStringMemoization(string& s, int currentIndex, int parentesisBalance, vector<vector<int>>& dp){
+    if(parentesisBalance < 0){
+        return false;
+    }
+    if(currentIndex == s.size()){
+        return dp[currentIndex][parentesisBalance] = parentesisBalance == 0;
+    }
+    if(dp[currentIndex][parentesisBalance] != -1){
+        return dp[currentIndex][parentesisBalance];
+    }
+    bool answer = false;
+    if(s[currentIndex] == '('){
+        answer = checkValidStringMemoization(s, currentIndex + 1, parentesisBalance + 1, dp);
+    }
+    else if(s[currentIndex] == ')'){
+        answer = checkValidStringMemoization(s, currentIndex + 1, parentesisBalance - 1, dp);
+    }
+    else if(s[currentIndex] == '*'){
+        answer = checkValidStringMemoization(s, currentIndex + 1, parentesisBalance + 1, dp) || checkValidStringMemoization(s, currentIndex + 1, parentesisBalance - 1, dp) || checkValidStringMemoization(s, currentIndex + 1, parentesisBalance, dp);
+        
+    }
+    return dp[currentIndex][parentesisBalance] = answer;
+}
+
+bool checkValidString01(string s) {
+    int n = s.size();
+    vector<vector<int>> dp(n + 1, vector<int>(n + 1, -1));
+    checkValidStringMemoization(s, 0, 0, dp);
+    return dp[0][0];
+}
+
+//----------------------------------------------//
+// TABULATION
+bool checkValidStringTabulation(string s) {
+    int n = s.size();
+    vector<vector<int>> dp(n + 1, vector<int>(n + 1, -1));
+    dp[n][0] = 1;
+    for(int i = 1; i <= n; i++){
+        dp[n][i] = 0;
+    }
+    for(int currentIndex = n - 1; currentIndex >= 0; currentIndex--){
+        for(int parentesisBalance = 0; parentesisBalance < n; parentesisBalance++){
+            bool answer = false;
+            if(s[currentIndex] == '('){
+                answer = dp[currentIndex + 1][parentesisBalance + 1];
+            }
+            else if(s[currentIndex] == ')'){
+                answer = (parentesisBalance >= 1) ? dp[currentIndex + 1][parentesisBalance - 1] : 0;
+            }
+            else if(s[currentIndex] == '*'){
+                bool openBracket = dp[currentIndex + 1][parentesisBalance + 1];
+                bool emptyString = dp[currentIndex + 1][parentesisBalance];
+                bool closeBracket = (parentesisBalance >= 1) ? dp[currentIndex + 1][parentesisBalance - 1] : 0;
+                answer = openBracket || emptyString || closeBracket;
+                
+            }
+            dp[currentIndex][parentesisBalance] = answer;
+        }
+    }
+    return dp[0][0];
+}
+
+//----------------------------------------------//
+// GREEDY - RANGE OF POSSIBLE OPEN PARENTHESES APPROACH
+bool checkValidStringGreedy(string s) {
+    // Minimum possible number of unmatched opening parentheses.
+    // This represents the smallest balance we can have
+    // after considering all possible interpretations of '*'.
+    int minOpenParentheses = 0;
+    // Maximum possible number of unmatched opening parentheses.
+    // This represents the largest balance we can have
+    // after considering all possible interpretations of '*'.
+    int maxOpenParentheses = 0;
+    // Traverse each character of the input string.
+    for (char currentCharacter : s) {
+        // CASE 1: Current character is '('.
+        if (currentCharacter == '(') {
+            // An opening parenthesis increases the minimum balance.
+            minOpenParentheses++;
+            // An opening parenthesis also increases the maximum balance.
+            maxOpenParentheses++;
+        }
+        // CASE 2: Current character is ')'.
+        else if (currentCharacter == ')') {
+            // A closing parenthesis decreases the minimum balance.
+            minOpenParentheses--;
+            // A closing parenthesis also decreases the maximum balance.
+            maxOpenParentheses--;
+        }
+        // CASE 3: Current character is '*'.
+        // '*' can represent:
+        // 1. '('  -> Increase the balance.
+        // 2. ')'  -> Decrease the balance.
+        // 3. ''   -> Keep the balance unchanged.
+        else if (currentCharacter == '*') {
+            // Consider '*' as ')' to get the minimum possible balance.
+            minOpenParentheses--;
+            // Consider '*' as '(' to get the maximum possible balance.
+            maxOpenParentheses++;
+        }
+        // If the maximum possible balance becomes negative,
+        // even treating every '*' as '(' cannot provide enough
+        // opening parentheses to match the closing parentheses.
+        // Therefore, the string is invalid.
+        if (maxOpenParentheses < 0) {
+            return false;
+        }
+        // The minimum possible balance cannot be negative.
+        // If it becomes negative, consider '*' as an empty string
+        // (or use an alternative interpretation) to keep the
+        // minimum possible balance at zero.
+        if (minOpenParentheses < 0) {
+            minOpenParentheses = 0;
+        }
+    }
+    // If the minimum possible balance is zero,
+    // there exists an interpretation of '*' that makes
+    // the entire parenthesis string valid.
+    return minOpenParentheses == 0;
+}
+
+//int main(){
+////    string s = "(*)";
+//    string s = "()*)*()";
+//    cout << checkValidStringGreedy(s) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
