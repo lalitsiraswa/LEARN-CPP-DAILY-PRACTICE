@@ -1,4 +1,5 @@
 #include<iostream>
+#include<numeric>
 using namespace std;
 
 //----------------------------------------------//----------------------------------------------//
@@ -287,6 +288,206 @@ bool checkValidStringGreedy(string s) {
 ////    string s = "(*)";
 //    string s = "()*)*()";
 //    cout << checkValidStringGreedy(s) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
+// 135. Candy
+// Time Complexity: O(N^2) in the worst case
+// Space Complexity: O(N)
+bool candyHelper(vector<int>& ratings, int& totalChildren, vector<int>& candies) {
+    // Assume that all children satisfy the candy distribution rules.
+    // If we find any violation, we will update the candy count
+    // and mark isDistributionComplete as false.
+    bool isDistributionComplete = true;
+    // Traverse through every child and check their ratings
+    // against their immediate neighbors.
+    for (int currentIndex = 0; currentIndex < totalChildren; currentIndex++) {
+        // CASE 1: FIRST CHILD
+        // The first child has only one neighbor on the right.
+        if (currentIndex == 0 && currentIndex < totalChildren - 1) {
+            // If the first child's rating is greater than the
+            // right neighbor's rating, they must receive more candies.
+            if (ratings[currentIndex] > ratings[currentIndex + 1]) {
+                // Check whether the current child has more candies
+                // than the right neighbor.
+                if (candies[currentIndex] <= candies[currentIndex + 1]) {
+                    // A violation is found, so another iteration is required.
+                    isDistributionComplete = false;
+                    // Give the current child one more candy than
+                    // the right neighbor.
+                    candies[currentIndex] = candies[currentIndex + 1] + 1;
+                }
+            }
+        }
+        // CASE 2: LAST CHILD
+        // The last child has only one neighbor on the left.
+        else if (currentIndex == totalChildren - 1 && currentIndex > 0) {
+            // If the last child's rating is greater than the
+            // left neighbor's rating, they must receive more candies.
+            if (ratings[currentIndex] > ratings[currentIndex - 1]) {
+                // Check whether the current child has more candies
+                // than the left neighbor.
+                if (candies[currentIndex] <= candies[currentIndex - 1]) {
+                    // A violation is found, so another iteration is required.
+                    isDistributionComplete = false;
+                    // Give the current child one more candy than
+                    // the left neighbor.
+                    candies[currentIndex] = candies[currentIndex - 1] + 1;
+                }
+            }
+        }
+        // CASE 3: MIDDLE CHILDREN
+        // Middle children have both left and right neighbors.
+        else if (currentIndex > 0 && currentIndex < totalChildren - 1) {
+            // CASE 3.1: CURRENT CHILD HAS A HIGHER RATING
+            // THAN BOTH LEFT AND RIGHT NEIGHBORS.
+            if (ratings[currentIndex] > ratings[currentIndex - 1] && ratings[currentIndex] > ratings[currentIndex + 1]) {
+                // The current child must receive more candies
+                // than BOTH neighbors.
+                // Therefore, find the maximum candies received
+                // by the left and right neighbors.
+                int maximumNeighborCandies = max(candies[currentIndex - 1], candies[currentIndex + 1]);
+                // If the current child does not have more candies
+                // than the maximum of both neighbors, update it.
+                if (candies[currentIndex] <= maximumNeighborCandies) {
+                    // A violation is found, so another iteration is required.
+                    isDistributionComplete = false;
+                    // Give the current child one more candy than
+                    // the neighbor having the maximum candy count.
+                    candies[currentIndex] = maximumNeighborCandies + 1;
+                }
+            }
+            // CASE 3.2: CURRENT CHILD HAS A HIGHER RATING
+            // THAN ONLY THE LEFT NEIGHBOR.
+            else if (ratings[currentIndex] > ratings[currentIndex - 1]) {
+                // The current child must receive more candies
+                // than the left neighbor.
+                if (candies[currentIndex] <= candies[currentIndex - 1]) {
+                    // A violation is found, so another iteration is required.
+                    isDistributionComplete = false;
+                    // Give the current child one more candy than
+                    // the left neighbor.
+                    candies[currentIndex] = candies[currentIndex - 1] + 1;
+                }
+            }
+            // CASE 3.3: CURRENT CHILD HAS A HIGHER RATING
+            // THAN ONLY THE RIGHT NEIGHBOR.
+            else if (ratings[currentIndex] > ratings[currentIndex + 1]) {
+                // The current child must receive more candies
+                // than the right neighbor.
+                if (candies[currentIndex] <= candies[currentIndex + 1]) {
+                    // A violation is found, so another iteration is required.
+                    isDistributionComplete = false;
+                    // Give the current child one more candy than
+                    // the right neighbor.
+                    candies[currentIndex] = candies[currentIndex + 1] + 1;
+                }
+            }
+        }
+    }
+    // Return true if no candy distribution violations were found.
+    // Return false if at least one candy count was updated.
+    return isDistributionComplete;
+}
+
+int candy(vector<int>& ratings) {
+    // Store the total number of children.
+    int totalChildren = ratings.size();
+    // Initially distribute one candy to every child,
+    // because every child must receive at least one candy.
+    vector<int> candies(totalChildren, 1);
+    // Keep checking and updating the candy distribution
+    // until every child satisfies the rating-based conditions.
+    while (true) {
+        // If no updates are required, the distribution is complete.
+        if (candyHelper(ratings, totalChildren, candies)) {
+            break;
+        }
+    }
+    // Calculate and return the total number of candies distributed.
+    return accumulate(candies.begin(), candies.end(), 0);
+}
+
+//----------------------------------------------//
+// Approach: Two-Pass Greedy
+// Time Complexity: O(N)
+// Space Complexity: O(N)
+int candyGreedy(vector<int>& ratings) {
+    // Store the total number of children.
+    int totalChildren = ratings.size();
+    // If there is only one child, they need exactly one candy.
+    if (totalChildren == 1) {
+        return 1;
+    }
+    // Create an array to store the number of candies
+    // distributed to each child.
+    int candies[totalChildren];
+    // Initially, give every child one candy.
+    // This satisfies the minimum candy requirement.
+    for (int currentIndex = 0; currentIndex < totalChildren; currentIndex++) {
+        candies[currentIndex] = 1;
+    }
+    // --------------------------------------------------
+    // PASS 1: LEFT TO RIGHT
+    // --------------------------------------------------
+    // Compare each child with their immediate left neighbor.
+    //
+    // If the current child's rating is higher than the
+    // left neighbor's rating, the current child must
+    // receive more candies than the left neighbor.
+    //
+    // This pass handles increasing rating sequences.
+    for (int currentIndex = 1; currentIndex < totalChildren; currentIndex++) {
+        // Check whether the current child has a higher rating
+        // than the child immediately to their left.
+        if (ratings[currentIndex] > ratings[currentIndex - 1] && candies[currentIndex] <= candies[currentIndex - 1]) {
+            // Give the current child one more candy than
+            // the left neighbor.
+            candies[currentIndex] = candies[currentIndex - 1] + 1;
+        }
+    }
+    // --------------------------------------------------
+    // PASS 2: RIGHT TO LEFT
+    // --------------------------------------------------
+    // Compare each child with their immediate right neighbor.
+    //
+    // If the current child's rating is higher than the
+    // right neighbor's rating, the current child must
+    // receive more candies than the right neighbor.
+    //
+    // This pass handles decreasing rating sequences.
+    //
+    // We use <= instead of directly assigning because
+    // the first pass might already have given the current
+    // child more candies than required by the right neighbor.
+    for (int currentIndex = totalChildren - 2; currentIndex >= 0; currentIndex--) {
+        // Check whether the current child has a higher rating
+        // than the child immediately to their right.
+        if (ratings[currentIndex] > ratings[currentIndex + 1] && candies[currentIndex] <= candies[currentIndex + 1]) {
+            // Give the current child one more candy than
+            // the right neighbor.
+            candies[currentIndex] = candies[currentIndex + 1] + 1;
+        }
+    }
+    // --------------------------------------------------
+    // CALCULATE TOTAL CANDIES
+    // --------------------------------------------------
+    // Add the candies distributed to every child.
+    int totalCandies = 0;
+    for (int currentIndex = 0; currentIndex < totalChildren; currentIndex++) {
+        totalCandies += candies[currentIndex];
+    }
+    // Return the minimum total number of candies required.
+    return totalCandies;
+}
+
+//int main(){
+////    vector<int> ratings = {1, 2, 1, 4, 5};
+////    vector<int> ratings = {1, 2, 87, 87, 87, 2, 1};
+////    vector<int> ratings = {1, 6, 10, 8, 7, 3, 2};
+//    vector<int> ratings = {0, 2, 4, 3, 2, 1, 1, 3, 5, 6, 4, 0, 0};
+//    cout << candyGreedy(ratings) << endl;
 //    return 0;
 //}
 
