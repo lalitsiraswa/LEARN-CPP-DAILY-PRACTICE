@@ -492,3 +492,54 @@ int candyGreedy(vector<int>& ratings) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Maximum Meetings in One Room - GFG
+void maxMeetingsHelper(vector<int> &s, vector<int> &f, int currentIndex, vector<vector<int>>& allMeetings, vector<int>& currentMeeting) {
+    if(currentIndex == s.size() - 1){
+        allMeetings.push_back(currentMeeting);
+        return;
+    }
+    // PICK
+    if(currentMeeting.empty()){
+        currentMeeting.push_back(currentIndex);
+        maxMeetingsHelper(s, f, currentIndex + 1, allMeetings, currentMeeting);
+        currentMeeting.pop_back();
+    }
+    else if(!currentMeeting.empty() && s[currentIndex] > f[currentMeeting[currentMeeting.size() - 1]]){
+        currentMeeting.push_back(currentIndex);
+        maxMeetingsHelper(s, f, currentIndex + 1, allMeetings, currentMeeting);
+        currentMeeting.pop_back();
+    }
+    // NOT PICK
+    maxMeetingsHelper(s, f, currentIndex + 1, allMeetings, currentMeeting);
+}
+
+vector<int> maxMeetings(vector<int> &s, vector<int> &f) {
+    vector<vector<int>> allMeetings;
+    vector<int> currentMeeting;
+    maxMeetingsHelper(s, f, 0, allMeetings, currentMeeting);
+    int maxSizeMeeting = 0;
+    vector<int> result = allMeetings[0];
+    for(int i = 1; i < allMeetings.size(); i++){
+        if(allMeetings[i].size() > result.size()){
+            result = allMeetings[i];
+        }
+    }
+    for(int i = 0; i < result.size(); i++){
+        result[i] = result[i] + 1;
+    }
+    return result;
+}
+
+//int main(){
+////    vector<int> s = {1, 3, 0, 5, 8, 5};
+////    vector<int> f = {2, 4, 6, 7, 9, 9};
+//    vector<int> s = {39, 50, 6, 15, 2};
+//    vector<int> f = {62, 73, 33, 43, 9};
+//    vector<int> result = maxMeetings(s, f);
+//    for(auto item : result){
+//        cout << item << " ";
+//    }
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
