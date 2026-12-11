@@ -543,3 +543,67 @@ vector<int> maxMeetings(vector<int> &s, vector<int> &f) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Activity Selection - GFG || N Meetings in One Room - TUF
+// Approach: Greedy Algorithm
+// Time Complexity: O(N log N)
+// Space Complexity: O(N)
+bool customPairComparator(const pair<int, int>& firstMeeting, const pair<int, int>& secondMeeting) {
+    // Sort meetings in ascending order of their finish times.
+    // The meeting that finishes earliest should come first.
+    return firstMeeting.second < secondMeeting.second;
+}
+
+int activitySelectionGreedy(vector<int>& start, vector<int>& finish) {
+    // Store the total number of meetings.
+    int totalMeetings = start.size();
+    // Create a vector of pairs to store each meeting's
+    // start time and finish time together.
+    // first  = start time
+    // second = finish time
+    vector<pair<int, int>> meetings;
+    // Combine the start and finish times of each meeting.
+    for(int meetingIndex = 0; meetingIndex < totalMeetings; meetingIndex++) {
+        meetings.push_back({start[meetingIndex],finish[meetingIndex]});
+    }
+    // Sort all meetings according to their finish times.
+    // This allows us to select the earliest finishing meeting first.
+    sort(meetings.begin(), meetings.end(), customPairComparator);
+    // Select the first meeting because it has the earliest finish time.
+    // Initially, at least one meeting can be selected (assuming N > 0).
+    int maximumActivities = 1;
+    // Store the finish time of the last selected meeting.
+    // This helps us determine whether the next meeting overlaps
+    // with the previously selected meeting.
+    int lastSelectedMeetingFinishTime = meetings[0].second;
+    // Start checking meetings from the second meeting,
+    // because the first meeting has already been selected.
+    for(int meetingIndex = 1; meetingIndex < totalMeetings; meetingIndex++) {
+        // Check whether the current meeting starts after
+        // the previously selected meeting finishes.
+        //
+        // If true, both meetings are non-overlapping,
+        // so we can select the current meeting.
+        if(meetings[meetingIndex].first > lastSelectedMeetingFinishTime) {
+            // Increment the count of selected meetings.
+            maximumActivities++;
+            // Update the finish time of the last selected meeting.
+            // The current meeting is now the most recently selected meeting.
+            lastSelectedMeetingFinishTime = meetings[meetingIndex].second;
+        }
+    }
+    // Return the maximum number of non-overlapping meetings.
+    return maximumActivities;
+}
+
+//int main(){
+////    vector<int> start = {1, 3, 0, 5, 8, 5};
+////    vector<int> finish = {2, 4, 6, 7, 9, 9};
+////    vector<int> start = {10, 12, 20};
+////    vector<int> finish = {20, 25, 30};
+//    vector<int> start = {1, 3, 2, 5};
+//    vector<int> finish = {2, 4, 3, 6};
+//    cout << activitySelectionGreedy(start, finish) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
