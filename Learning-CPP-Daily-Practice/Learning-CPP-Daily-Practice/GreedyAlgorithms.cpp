@@ -607,3 +607,135 @@ int activitySelectionGreedy(vector<int>& start, vector<int>& finish) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 57. Insert Interval
+vector<vector<int>> insert(vector<vector<int>>& intervals, vector<int>& newInterval) {
+    // Total number of existing intervals.
+    int totalIntervals = intervals.size();
+    // Stores the final intervals after inserting and merging newInterval.
+    vector<vector<int>> mergedIntervals;
+    // Tracks the current interval we are processing.
+    int currentIndex = 0;
+    // STEP 1: Add all intervals that come completely before newInterval.
+    //
+    // If the ending point of the current interval is smaller than
+    // the starting point of newInterval, there is no overlap.
+    //
+    // Since intervals are sorted, we can directly add these intervals
+    // to the result without any modification.
+    while(currentIndex < totalIntervals && newInterval[0] > intervals[currentIndex][1]) {
+        mergedIntervals.push_back(intervals[currentIndex]);
+        // Move to the next existing interval.
+        currentIndex += 1;
+    }
+    // STEP 2: Process all remaining intervals.
+    //
+    // At this point, we have already added all intervals that
+    // completely appear before newInterval.
+    for(currentIndex; currentIndex < totalIntervals; currentIndex++) {
+        // CASE 1:
+        // The starting point of newInterval lies inside the current interval.
+        //
+        // This means the current interval and newInterval overlap.
+        // Merge them by taking:
+        // - Minimum of both starting points.
+        // - Maximum of both ending points.
+        if(newInterval[0] >= intervals[currentIndex][0] && newInterval[0] <= intervals[currentIndex][1]) {
+            newInterval[0] = min(intervals[currentIndex][0], newInterval[0]);
+            newInterval[1] = max(intervals[currentIndex][1], newInterval[1]);
+        }
+        // CASE 2:
+        // The starting point of the current interval lies inside newInterval.
+        //
+        // This also means both intervals overlap.
+        // Expand newInterval to include the current interval.
+        else if(intervals[currentIndex][0] >= newInterval[0] && intervals[currentIndex][0] <= newInterval[1]) {
+            newInterval[0] = min(intervals[currentIndex][0], newInterval[0]);
+            newInterval[1] = max(intervals[currentIndex][1], newInterval[1]);
+        }
+        // CASE 3:
+        // There is no overlap between the current interval and newInterval.
+        //
+        // Add the previously merged newInterval to the result.
+        // Then consider the current interval as the new interval
+        // that needs to be processed.
+        else {
+            mergedIntervals.push_back(newInterval);
+            // Update newInterval to the current existing interval.
+            newInterval = intervals[currentIndex];
+        }
+    }
+    // STEP 3:
+    // Add the last pending newInterval to the result.
+    //
+    // We add it outside the loop because the last interval
+    // might not have been pushed into the result yet.
+    mergedIntervals.push_back(newInterval);
+    // Return the final list of non-overlapping intervals.
+    return mergedIntervals;
+}
+
+//----------------------------------------------//
+vector<vector<int>> insert01(vector<vector<int>>& intervals, vector<int>& newInterval) {
+    // Stores the final intervals after inserting and merging newInterval.
+    vector<vector<int>> mergedIntervals;
+    // Total number of existing intervals.
+    int totalIntervals = intervals.size();
+    // Tracks the current interval being processed.
+    int currentIndex = 0;
+    // STEP 1: Add all intervals that come completely before newInterval.
+    //
+    // If the ending point of the current interval is smaller than
+    // the starting point of newInterval, there is no overlap.
+    //
+    // Since intervals are sorted, we can directly add these intervals
+    // to the result.
+    while(currentIndex < totalIntervals && newInterval[0] > intervals[currentIndex][1]) {
+        mergedIntervals.push_back(intervals[currentIndex]);
+        // Move to the next interval.
+        currentIndex++;
+    }
+    // STEP 2: Merge all overlapping intervals with newInterval.
+    //
+    // If the starting point of the current interval is less than
+    // or equal to the ending point of newInterval, both intervals overlap.
+    //
+    // Merge them by:
+    // - Taking the minimum of their starting points.
+    // - Taking the maximum of their ending points.
+    while(currentIndex < totalIntervals && intervals[currentIndex][0] <= newInterval[1]) {
+        // Update the starting point to include both intervals.
+        newInterval[0] = min(intervals[currentIndex][0], newInterval[0]);
+        // Update the ending point to include both intervals.
+        newInterval[1] = max(intervals[currentIndex][1], newInterval[1]);
+        // Move to the next interval.
+        currentIndex++;
+    }
+    // STEP 3: Add the final merged newInterval to the result.
+    mergedIntervals.push_back(newInterval);
+    // STEP 4: Add all remaining intervals.
+    //
+    // These intervals come completely after newInterval,
+    // so they do not overlap and can be directly added.
+    while(currentIndex < totalIntervals) {
+        mergedIntervals.push_back(intervals[currentIndex]);
+        // Move to the next interval.
+        currentIndex++;
+    }
+    // Return the final list of non-overlapping intervals.
+    return mergedIntervals;
+}
+
+//int main(){
+////    vector<vector<int>> intervals = {{1, 2},{3, 5},{6, 7},{8, 10},{12, 16}};
+////    vector<int> newInterval = {4, 8};
+//    vector<vector<int>> intervals = {{1, 5}};
+//    vector<int> newInterval = {6, 8};
+//    vector<vector<int>> result = insert01(intervals, newInterval);
+//    for(auto interval : result){
+//        cout << interval[0] << " : " << interval[1] << endl;
+//    }
+//    cout << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
