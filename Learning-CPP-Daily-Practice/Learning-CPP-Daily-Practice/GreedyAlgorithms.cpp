@@ -739,3 +739,146 @@ vector<vector<int>> insert01(vector<vector<int>>& intervals, vector<int>& newInt
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 56. Merge Intervals
+vector<vector<int>> merge(vector<vector<int>>& intervals) {
+    // Total number of intervals.
+    int totalIntervals = intervals.size();
+    // Stores the final merged intervals.
+    vector<vector<int>> mergedIntervals;
+    // STEP 1: Sort all intervals based on their starting points.
+    //
+    // Sorting ensures that intervals with smaller starting points
+    // appear before intervals with larger starting points.
+    //
+    // This helps us identify overlapping intervals efficiently.
+    sort(intervals.begin(), intervals.end());
+    // STEP 2: Add the first interval to the result.
+    //
+    // We use this interval as the starting point for merging
+    // subsequent intervals.
+    mergedIntervals.push_back(intervals[0]);
+    // STEP 3: Traverse the remaining intervals.
+    //
+    // Start from index 1 because the first interval is
+    // already present in mergedIntervals.
+    for(int currentIndex = 1; currentIndex < totalIntervals; currentIndex++) {
+        // Get the index of the last interval present in the result.
+        //
+        // We only need to compare the current interval with
+        // the last merged interval.
+        int lastMergedIndex = mergedIntervals.size() - 1;
+        // CASE 1:
+        // The starting point of the last merged interval lies
+        // inside the current interval.
+        //
+        // This means both intervals overlap.
+        //
+        // Merge them by taking:
+        // - Minimum of both starting points.
+        // - Maximum of both ending points.
+        if(mergedIntervals[lastMergedIndex][0] >= intervals[currentIndex][0] && mergedIntervals[lastMergedIndex][0] <= intervals[currentIndex][1]) {
+            // Update the starting point of the last merged interval.
+            mergedIntervals[lastMergedIndex][0] = min(intervals[currentIndex][0], mergedIntervals[lastMergedIndex][0]);
+            // Update the ending point of the last merged interval.
+            mergedIntervals[lastMergedIndex][1] = max(intervals[currentIndex][1], mergedIntervals[lastMergedIndex][1]);
+        }
+        // CASE 2:
+        // The starting point of the current interval lies
+        // inside the last merged interval.
+        //
+        // This also means both intervals overlap.
+        //
+        // Expand the last merged interval to include
+        // the current interval.
+        else if(intervals[currentIndex][0] >= mergedIntervals[lastMergedIndex][0] && intervals[currentIndex][0] <= mergedIntervals[lastMergedIndex][1]) {
+            // Update the starting point of the last merged interval.
+            mergedIntervals[lastMergedIndex][0] = min(intervals[currentIndex][0], mergedIntervals[lastMergedIndex][0]);
+            // Update the ending point of the last merged interval.
+            mergedIntervals[lastMergedIndex][1] = max(intervals[currentIndex][1], mergedIntervals[lastMergedIndex][1]);
+        }
+        // CASE 3:
+        // No overlap exists between the current interval
+        // and the last merged interval.
+        //
+        // Therefore, add the current interval as a new
+        // independent interval in the result.
+        else {
+            mergedIntervals.push_back(intervals[currentIndex]);
+        }
+    }
+    // STEP 4: Return all merged intervals.
+    return mergedIntervals;
+}
+
+//----------------------------------------------//
+vector<vector<int>> merge01(vector<vector<int>>& intervals) {
+    // Total number of intervals.
+    int totalIntervals = intervals.size();
+    // Stores the final merged intervals.
+    vector<vector<int>> mergedIntervals;
+    // STEP 1: Sort intervals based on their starting points.
+    //
+    // This ensures that intervals with smaller starting points
+    // appear before intervals with larger starting points.
+    sort(intervals.begin(), intervals.end());
+    // STEP 2: Initialize a temporary interval.
+    //
+    // We start by considering the first interval as the
+    // current interval that needs to be merged with others.
+    vector<int> currentInterval = intervals[0];
+    // STEP 3: Traverse all remaining intervals.
+    //
+    // Start from index 1 because the first interval is
+    // already stored in currentInterval.
+    for(int currentIndex = 1; currentIndex < totalIntervals; currentIndex++) {
+        // CASE 1: Overlapping intervals.
+        //
+        // If the starting point of the current input interval
+        // is less than or equal to the ending point of currentInterval,
+        // both intervals overlap.
+        //
+        // Merge them by:
+        // - Taking the minimum of both starting points.
+        // - Taking the maximum of both ending points.
+        if(intervals[currentIndex][0] <= currentInterval[1]) {
+            // Update the starting point of currentInterval.
+            currentInterval[0] = min(intervals[currentIndex][0], currentInterval[0]);
+            // Update the ending point of currentInterval.
+            currentInterval[1] = max(intervals[currentIndex][1], currentInterval[1]);
+        }
+        // CASE 2: Non-overlapping intervals.
+        //
+        // If the current input interval starts after
+        // currentInterval ends, there is no overlap.
+        //
+        // Therefore:
+        // 1. Add the previous merged interval to the result.
+        // 2. Start processing the current input interval
+        //    as the new interval to be merged.
+        else {
+            mergedIntervals.push_back(currentInterval);
+            // Update currentInterval with the current input interval.
+            currentInterval = intervals[currentIndex];
+        }
+    }
+    // STEP 4: Add the last pending merged interval.
+    //
+    // We add it outside the loop because the last interval
+    // might not have been pushed into the result yet.
+    mergedIntervals.push_back(currentInterval);
+    // Return the final list of merged intervals.
+    return mergedIntervals;
+}
+
+//int main(){
+//    vector<vector<int>> intervals = {{1, 3},{2, 6},{8, 10},{15, 18}};
+//    sort(intervals.begin(), intervals.end());
+//    vector<vector<int>> result = merge01(intervals);
+//    for(auto interval : result){
+//        cout << interval[0] << " : " << interval[1] << endl;
+//    }
+//    cout << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
