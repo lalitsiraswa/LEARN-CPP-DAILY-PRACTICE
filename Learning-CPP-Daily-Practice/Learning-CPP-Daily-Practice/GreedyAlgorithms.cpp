@@ -882,3 +882,120 @@ vector<vector<int>> merge01(vector<vector<int>>& intervals) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 435. Non-overlapping Intervals
+int eraseOverlapIntervals(vector<vector<int>>& intervals) {
+    // Total number of intervals.
+    int totalIntervals = intervals.size();
+    // Sort intervals based on their starting points.
+    sort(intervals.begin(), intervals.end());
+    // Consider the first interval as the current interval.
+    vector<int> currentInterval = intervals[0];
+    // Tracks the minimum number of intervals to remove.
+    int minimumRemovals = 0;
+    // Traverse all remaining intervals.
+    for(int currentIndex = 1; currentIndex < totalIntervals; currentIndex++) {
+        // CASE 1:
+        // Check whether the starting point of the current interval
+        // lies inside the previous currentInterval.
+        //
+        // If yes, both intervals overlap.
+        if(intervals[currentIndex][0] >= currentInterval[0] && intervals[currentIndex][0] < currentInterval[1]) {
+            // One interval must be removed to eliminate the overlap.
+            minimumRemovals += 1;
+            // Keep the interval that ends earlier.
+            //
+            // Keeping the interval with the smaller ending point
+            // gives more room for upcoming intervals.
+            currentInterval = currentInterval[1] < intervals[currentIndex][1] ? currentInterval : intervals[currentIndex];
+        }
+        // CASE 2:
+        // Check whether the starting point of currentInterval
+        // lies inside the current input interval.
+        //
+        // If yes, both intervals overlap.
+        else if(currentInterval[0] >= intervals[currentIndex][0] && currentInterval[0] < intervals[currentIndex][1]) {
+            // One interval must be removed.
+            minimumRemovals += 1;
+            // Keep currentInterval.
+            // No update is required because it is already
+            // the interval with the smaller starting point.
+        }
+        // CASE 3:
+        // No overlap exists between the two intervals.
+        else {
+            // Update currentInterval to the current input interval.
+            currentInterval = intervals[currentIndex];
+            // Compare ending points and retain the interval
+            // that ends earlier.
+            currentInterval = currentInterval[1] < intervals[currentIndex][1] ? currentInterval : intervals[currentIndex];
+        }
+    }
+    // Return the minimum number of intervals to remove.
+    return minimumRemovals;
+}
+
+//----------------------------------------------//
+int eraseOverlapIntervals01(vector<vector<int>>& intervals) {
+    // Total number of intervals.
+    int totalIntervals = intervals.size();
+    // Tracks the minimum number of intervals to remove
+    // to make the remaining intervals non-overlapping.
+    int minimumRemovals = 0;
+    // STEP 1: Sort intervals based on their starting points.
+    //
+    // This allows us to process intervals in chronological order.
+    sort(intervals.begin(), intervals.end());
+    // STEP 2: Initialize currentInterval with the first interval.
+    //
+    // This represents the interval we currently decide to keep.
+    vector<int> currentInterval = intervals[0];
+    // STEP 3: Traverse all remaining intervals.
+    //
+    // Start from index 1 because the first interval is
+    // already considered as currentInterval.
+    for(int currentIndex = 1; currentIndex < totalIntervals; currentIndex++) {
+        // CASE 1: Overlapping intervals.
+        //
+        // If the starting point of the current input interval
+        // is smaller than the ending point of currentInterval,
+        // both intervals overlap.
+        //
+        // We need to remove one of these two intervals.
+        if(intervals[currentIndex][0] < currentInterval[1]) {
+            // Increment the number of intervals to remove.
+            minimumRemovals += 1;
+            // GREEDY APPROACH:
+            //
+            // Keep the interval that has the smaller ending point.
+            //
+            // Why?
+            // An interval that ends earlier leaves more room
+            // for upcoming intervals, allowing us to keep
+            // as many intervals as possible.
+            currentInterval = currentInterval[1] < intervals[currentIndex][1] ? currentInterval : intervals[currentIndex];
+        }
+        // CASE 2: Non-overlapping intervals.
+        //
+        // If the starting point of the current input interval
+        // is greater than or equal to the ending point of
+        // currentInterval, there is no overlap.
+        //
+        // Therefore, we can keep both intervals.
+        else {
+            // Update currentInterval to the current input interval
+            // because it is the latest interval we have decided to keep.
+            currentInterval = intervals[currentIndex];
+        }
+    }
+    // STEP 4: Return the minimum number of intervals to remove.
+    return minimumRemovals;
+}
+
+//int main(){
+//    vector<vector<int>> intervals = {{1, 2},{2, 3},{3, 4},{1, 3}};
+////    vector<vector<int>> intervals = {{1, 100},{11, 22},{1, 11},{2, 12}};
+//    cout << eraseOverlapIntervals01(intervals) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
