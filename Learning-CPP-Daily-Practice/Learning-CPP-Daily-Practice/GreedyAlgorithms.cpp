@@ -1120,3 +1120,80 @@ int minPlatformTuf(vector<int>& arr, vector<int>& dep) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Job Sequencing Problem - GFG
+// Time Limit Exceeded
+// Custom comparator to sort jobs in descending order of profit.
+// Jobs with higher profit will be considered first.
+bool sortJobsByProfit(const pair<int, int>& jobA, const pair<int, int>& jobB) {
+    return jobA.second > jobB.second;
+}
+
+vector<int> jobSequencing(vector<int>& deadline, vector<int>& profit) {
+    // Total number of jobs.
+    int totalJobs = deadline.size();
+    // Store each job as a pair:
+    // first  -> Deadline of the job
+    // second -> Profit of the job
+    vector<pair<int, int>> jobs;
+    // Find the maximum deadline to determine
+    // the maximum number of available time slots.
+    int maxDeadline = INT_MIN;
+    for (int i = 0; i < totalJobs; i++) {
+        // Combine the deadline and profit of each job.
+        jobs.push_back({deadline[i], profit[i]});
+        // Keep track of the maximum deadline.
+        maxDeadline = max(maxDeadline, deadline[i]);
+    }
+    // Sort jobs in descending order of profit.
+    // This ensures that we consider the most profitable
+    // jobs before considering less profitable jobs.
+    sort(jobs.begin(), jobs.end(), sortJobsByProfit);
+    // Create a vector to track occupied time slots.
+    // Index 0 is unused because we use 1-based indexing.
+    //
+    // 0 -> Time slot is available.
+    // 1 -> Time slot is already occupied.
+    vector<int> slotOccupied(maxDeadline + 1, 0);
+    // Track the total profit earned from scheduled jobs.
+    int totalProfit = 0;
+    // Track the total number of successfully scheduled jobs.
+    int totalJobsScheduled = 0;
+    // Process jobs in descending order of profit.
+    for (int i = 0; i < totalJobs; i++) {
+        // Get the deadline and profit of the current job.
+        int currentDeadline = jobs[i].first;
+        int currentProfit = jobs[i].second;
+        // Start checking from the job's deadline and move backwards.
+        // We want to schedule the job in the latest available
+        // time slot that does not exceed its deadline.
+        while (currentDeadline >= 1) {
+            // Check whether the current time slot is available.
+            if (slotOccupied[currentDeadline] == 0) {
+                // Mark this time slot as occupied.
+                slotOccupied[currentDeadline] = 1;
+                // Add the current job's profit to the total profit.
+                totalProfit += currentProfit;
+                // Increment the number of successfully scheduled jobs.
+                totalJobsScheduled += 1;
+                // Job successfully scheduled.
+                // No need to check any earlier time slots.
+                break;
+            }
+            // Current slot is occupied.
+            // Move to the previous time slot and check again.
+            currentDeadline -= 1;
+        }
+    }
+    // Return the number of scheduled jobs and the maximum profit.
+    return {totalJobsScheduled, totalProfit};
+}
+
+//int main(){
+//    vector<int> deadline = {4, 1, 1, 1};
+//    vector<int> profit = {20, 10, 40, 30};
+//    vector<int> result = jobSequencing(deadline, profit);
+//    cout << result[0] << " " << result[1] << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
