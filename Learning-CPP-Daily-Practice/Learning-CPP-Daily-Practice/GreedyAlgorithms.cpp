@@ -1,5 +1,6 @@
-#include<iostream>
-#include<numeric>
+#include <iostream>
+#include <numeric>
+#include <algorithm>
 using namespace std;
 
 //----------------------------------------------//----------------------------------------------//
@@ -995,6 +996,126 @@ int eraseOverlapIntervals01(vector<vector<int>>& intervals) {
 //    vector<vector<int>> intervals = {{1, 2},{2, 3},{3, 4},{1, 3}};
 ////    vector<vector<int>> intervals = {{1, 100},{11, 22},{1, 11},{2, 12}};
 //    cout << eraseOverlapIntervals01(intervals) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
+// Minimum Platforms - GFG
+// Brute Force Approach - O(N^2)
+int minPlatform(vector<int>& arr, vector<int>& dep) {
+    // Total number of trains.
+    int totalTrains = arr.size();
+    // Stores the maximum number of platforms required
+    // at any point in time.
+    int maximumPlatformsRequired = 1;
+    // STEP 1: Consider the arrival time of every train
+    // as a reference point in time.
+    //
+    // We want to calculate how many trains are occupying
+    // platforms when each train arrives.
+    for(int currentTrainIndex = 0; currentTrainIndex < totalTrains; currentTrainIndex++) {
+        // Counts the number of trains occupying platforms
+        // at the arrival time of the current train.
+        int occupiedPlatforms = 0;
+        // STEP 2: Check every train to determine whether
+        // it is present at the arrival time of the current train.
+        //
+        // We compare every train's arrival and departure times
+        // with the arrival time of the current train.
+        for(int otherTrainIndex = 0; otherTrainIndex < totalTrains; otherTrainIndex++) {
+            // A train occupies a platform at the reference time if:
+            //
+            // 1. It has already arrived.
+            //    arr[otherTrainIndex] <= arr[currentTrainIndex]
+            //
+            // 2. It has not departed yet.
+            //    dep[otherTrainIndex] >= arr[currentTrainIndex]
+            //
+            // If both conditions are satisfied, this train
+            // is occupying a platform at the reference time.
+            if(arr[otherTrainIndex] <= arr[currentTrainIndex] && dep[otherTrainIndex] >= arr[currentTrainIndex]) {
+                // Increment the count of occupied platforms.
+                occupiedPlatforms++;
+            }
+        }
+        // STEP 3: Update the maximum number of platforms required.
+        //
+        // Compare the number of platforms occupied at the
+        // current reference time with the maximum found so far.
+        maximumPlatformsRequired = max(maximumPlatformsRequired, occupiedPlatforms);
+    }
+    // STEP 4: Return the maximum number of platforms required.
+    return maximumPlatformsRequired;
+}
+
+//----------------------------------------------//
+// Minimum Platforms - GFG
+// Optimized Approach - Sorting + Two Pointers
+int minPlatformTuf(vector<int>& arr, vector<int>& dep) {
+    // Total number of trains.
+    int totalTrains = arr.size();
+    // STEP 1: Sort arrival and departure times independently.
+    //
+    // Sorting both arrays allows us to process train events
+    // in chronological order.
+    //
+    // We don't need to maintain the arrival-departure pairing
+    // because we only care about the number of trains arriving
+    // and departing at each point in time.
+    sort(arr.begin(), arr.end());
+    sort(dep.begin(), dep.end());
+    // Stores the maximum number of platforms occupied
+    // simultaneously.
+    int maximumPlatformsRequired = INT_MIN;
+    // Tracks the number of currently occupied platforms.
+    int occupiedPlatforms = 0;
+    // Pointer to track the next train arrival.
+    int arrivalIndex = 0;
+    // Pointer to track the next train departure.
+    int departureIndex = 0;
+    // STEP 2: Process arrival and departure events.
+    //
+    // Continue until all arrival and departure events
+    // have been processed or one pointer reaches the end.
+    while(arrivalIndex < totalTrains && departureIndex < totalTrains) {
+        // CASE 1: A train arrives before or at the departure
+        // time of the earliest departing train.
+        //
+        // We need one additional platform for this arriving train.
+        if(arr[arrivalIndex] <= dep[departureIndex]) {
+            // Increment the number of occupied platforms.
+            occupiedPlatforms += 1;
+            // Move to the next train arrival.
+            arrivalIndex += 1;
+        }
+        // CASE 2: A train departs before the next train arrives.
+        //
+        // Its platform becomes available, so we can reduce
+        // the number of currently occupied platforms.
+        else {
+            // Decrement the number of occupied platforms.
+            occupiedPlatforms -= 1;
+            // Move to the next train departure.
+            departureIndex += 1;
+        }
+        // STEP 3: Update the maximum number of platforms required.
+        //
+        // At every event, check whether the current number of
+        // occupied platforms is greater than the maximum found so far.
+        maximumPlatformsRequired = max(maximumPlatformsRequired, occupiedPlatforms);
+    }
+    // STEP 4: Return the maximum number of platforms required.
+    return maximumPlatformsRequired;
+}
+
+//int main(){
+////    vector<int> arr = {900, 940, 950, 1100, 1500, 1800};
+////    vector<int> dep = {910, 1200, 1120, 1130, 1900, 2000};
+////    vector<int> arr = {1114, 825, 357, 1415, 54};
+////    vector<int> dep = {1740, 1110, 2238, 1535, 2323};
+//    vector<int> arr = {900, 945, 955, 1100, 1500, 1800};
+//    vector<int> dep = {920, 1200, 1130, 1150, 1900, 2000};
+//    cout << minPlatformTuf(arr, dep) << endl;
 //    return 0;
 //}
 
