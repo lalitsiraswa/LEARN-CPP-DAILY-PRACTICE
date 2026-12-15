@@ -739,3 +739,151 @@ vector<int> leftViewDFS(TreeNode* root)
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Top View of Binary Tree - GFG
+vector<int> topView(TreeNode* root) {
+    // Stores the node values visible when looking at the tree from above.
+    vector<int> topViewNodes;
+    // If the tree is empty, there is no top view.
+    if(root == nullptr){
+        return topViewNodes;
+    }
+    // Queue stores:
+    // 1. TreeNode*  -> Current tree node.
+    // 2. int        -> Horizontal distance from the root.
+    //
+    // Root has horizontal distance 0.
+    // Left child decreases horizontal distance by 1.
+    // Right child increases horizontal distance by 1.
+    queue<pair<TreeNode*, int>> nodeQueue;
+    nodeQueue.push({root, 0});
+    // Key   -> Horizontal distance (column).
+    // Value -> First node encountered at that horizontal distance.
+    //
+    // Since we use BFS, the first node encountered at a column
+    // is the topmost node at that horizontal distance.
+    map<int, int> topmostNodeAtColumn;
+    // Perform level-order traversal (BFS).
+    while(!nodeQueue.empty()){
+        // Capture the number of nodes at the current level.
+        // This ensures we process only the current level in this iteration.
+        int levelSize = nodeQueue.size();
+        for(int nodeIndex = 0; nodeIndex < levelSize; nodeIndex++){
+            // Get the horizontal distance of the front node.
+            int horizontalDistance = nodeQueue.front().second;
+            // Get the current tree node.
+            TreeNode* currentNode = nodeQueue.front().first;
+            // Remove the processed node from the queue.
+            nodeQueue.pop();
+            // If this horizontal distance has not been visited before,
+            // store the current node as the topmost node for this column.
+            //
+            // We do not overwrite existing values because BFS visits
+            // nodes level by level, from top to bottom.
+            if(topmostNodeAtColumn.count(horizontalDistance) == 0){
+                topmostNodeAtColumn[horizontalDistance] = currentNode->val;
+            }
+            // Process the left child.
+            // Moving left decreases the horizontal distance by 1.
+            if(currentNode->left != nullptr){
+                nodeQueue.push({currentNode->left, horizontalDistance - 1});
+            }
+            // Process the right child.
+            // Moving right increases the horizontal distance by 1.
+            if(currentNode->right != nullptr){
+                nodeQueue.push({currentNode->right, horizontalDistance + 1});
+            }
+        }
+    }
+    // The map automatically stores columns in sorted order.
+    // Therefore, iterating from beginning to end gives us
+    // the top view from leftmost column to rightmost column.
+    for(auto columnEntry : topmostNodeAtColumn){
+        topViewNodes.push_back(columnEntry.second);
+    }
+    return topViewNodes;
+}
+
+//----------------------------------------------//
+void topViewDfsHelper(TreeNode* root, int currentRow, int currentColumn, map<int, pair<int, int>>& topmostNodeAtColumn) {
+    // Base case: If the current node is NULL,
+    // there is nothing to process.
+    if (root == nullptr) {
+        return;
+    }
+    // Check whether we have already encountered a node
+    // at the current horizontal distance (column).
+    if (topmostNodeAtColumn.count(currentColumn) == 0) {
+        // This is the first node encountered at this column.
+        // Store its row (depth) and node value.
+        //
+        // Map structure:
+        // column -> {row, nodeValue}
+        topmostNodeAtColumn[currentColumn] = {currentRow, root->val};
+    }
+    // If a node already exists at this column,
+    // check whether the current node is closer to the root.
+    else if (topmostNodeAtColumn.count(currentColumn) != 0 && topmostNodeAtColumn[currentColumn].first > currentRow) {
+        // The current node has a smaller row (depth),
+        // meaning it is positioned above the previously stored node.
+        // Update the map with the current node.
+        topmostNodeAtColumn[currentColumn] = {currentRow, root->val};
+    }
+    // DFS traversal: Visit the left subtree.
+    // Moving left decreases the horizontal distance by 1.
+    // Moving down increases the row by 1.
+    topViewDfsHelper(root->left, currentRow + 1, currentColumn - 1, topmostNodeAtColumn);
+    // DFS traversal: Visit the right subtree.
+    // Moving right increases the horizontal distance by 1.
+    // Moving down increases the row by 1.
+    topViewDfsHelper(root->right, currentRow + 1, currentColumn + 1, topmostNodeAtColumn);
+}
+
+vector<int> topViewDfs(TreeNode* root) {
+    // Stores the final top view nodes from left to right.
+    vector<int> topViewNodes;
+    // Stores the topmost node at each horizontal distance.
+    //
+    // Key   : Horizontal distance (column)
+    // Value : {row, nodeValue}
+    //
+    // We store the row along with the node value
+    // because DFS does not necessarily visit nodes level by level.
+    map<int, pair<int, int>> topmostNodeAtColumn;
+    // Start DFS traversal from the root.
+    // Root starts at row = 0 and column = 0.
+    topViewDfsHelper(root, 0, 0, topmostNodeAtColumn);
+    // map automatically maintains keys in sorted order.
+    // Therefore, iterating over the map gives nodes
+    // from the leftmost column to the rightmost column.
+    for (auto columnEntry : topmostNodeAtColumn) {
+        // Extract the node value from the pair.
+        // columnEntry.second.first  = row
+        // columnEntry.second.second = node value
+        topViewNodes.push_back(columnEntry.second.second);
+    }
+    // Return the top view from left to right.
+    return topViewNodes;
+}
+
+
+//int main(){
+//    TreeNode* root = new TreeNode(2);
+//    root->left = new TreeNode(4);
+//    root->right = new TreeNode(6);
+//    root->left->left = new TreeNode(8);
+//    root->left->left->right = new TreeNode(10);
+//    root->left->left->right->right = new TreeNode(12);
+//    root->left->left->right->right->right = new TreeNode(14);
+//    root->left->left->right->right->right->right = new TreeNode(16);
+//    root->right->right = new TreeNode(18);
+//    root->right->right->left = new TreeNode(20);
+//    root->right->right->right = new TreeNode(22);
+//    vector<int> topViewNodes = topViewDfs(root);
+//    for(auto item : topViewNodes){
+//        cout << item << " ";
+//    }
+//    cout << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
