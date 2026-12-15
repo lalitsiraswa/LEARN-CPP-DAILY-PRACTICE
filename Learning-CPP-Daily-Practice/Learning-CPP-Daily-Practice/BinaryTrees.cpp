@@ -480,3 +480,262 @@ vector<int> rightSideViewDFS(TreeNode* root)
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Left View of Binary Tree - GFG
+//
+// Approach: BFS (Level Order Traversal)
+//
+// The left view contains the leftmost node visible
+// at every level of the binary tree.
+vector<int> leftView(TreeNode* root)
+{
+    // Stores the values of nodes visible from the left side.
+    vector<int> leftSideViewNodes;
+    // If the tree is empty, there are no visible nodes.
+    if (root == nullptr)
+    {
+        return leftSideViewNodes;
+    }
+    // Create a queue to perform level-order traversal (BFS).
+    //
+    // BFS processes all nodes at the current level
+    // before moving to the next level.
+    queue<TreeNode*> nodeQueue;
+    // Start the traversal by inserting the root node.
+    nodeQueue.push(root);
+    // Continue until all levels of the tree have been processed.
+    while (!nodeQueue.empty())
+    {
+        // Get the number of nodes present at the current level.
+        //
+        // WHY?
+        // We need this value to identify the first node
+        // belonging to the current level.
+        //
+        // Storing it separately ensures that we process
+        // only the nodes belonging to this level.
+        int levelSize = nodeQueue.size();
+        // Process all nodes belonging to the current level.
+        for (int nodeIndex = 0; nodeIndex < levelSize; nodeIndex++)
+        {
+            // Get the front node from the queue.
+            TreeNode* currentNode = nodeQueue.front();
+            // Remove the current node because we are processing it.
+            nodeQueue.pop();
+            // The first node processed at each level is the
+            // leftmost node because we insert left children
+            // before right children into the queue.
+            //
+            // Therefore, this node will be visible from the left side.
+            if (nodeIndex == 0)
+            {
+                leftSideViewNodes.push_back(currentNode->val);
+            }
+            // If the left child exists, add it to the queue.
+            //
+            // We insert the left child first so that it gets
+            // processed before the right child at the next level.
+            if (currentNode->left != nullptr)
+            {
+                nodeQueue.push(currentNode->left);
+            }
+            // If the right child exists, add it to the queue.
+            //
+            // The right child is inserted after the left child,
+            // maintaining left-to-right processing at each level.
+            if (currentNode->right != nullptr)
+            {
+                nodeQueue.push(currentNode->right);
+            }
+        }
+    }
+    // Return the values of all leftmost nodes, one from each level.
+    return leftSideViewNodes;
+}
+
+//----------------------------------------------//
+// Left View of Binary Tree - GFG
+//
+// Approach: BFS + Map + Level Indexing
+//
+// We perform level-order traversal and maintain a map
+// where the key represents the level and the value
+// represents the leftmost node's value at that level.
+vector<int> leftViewUsingRowIndex(TreeNode* root)
+{
+    // Stores the values of nodes visible from the left side.
+    vector<int> leftSideViewNodes;
+    // If the tree is empty, there are no visible nodes.
+    if (root == nullptr)
+    {
+        return leftSideViewNodes;
+    }
+    // Stores the leftmost node's value at each level.
+    //
+    // Key   = Level of the node.
+    // Value = Value of the leftmost node at that level.
+    //
+    // WHY MAP?
+    // A map stores keys in sorted order.
+    // Therefore, while iterating over it later,
+    // we get node values in top-to-bottom level order.
+    map<int, int> leftmostNodeAtLevel;
+    // Queue stores a pair containing:
+    // 1. TreeNode* : Pointer to the current tree node.
+    // 2. int       : Level (row index) of the current node.
+    //
+    // We use BFS because we need to process nodes level by level.
+    queue<pair<TreeNode*, int>> nodeQueue;
+    // The root node belongs to level 0.
+    nodeQueue.push({root, 0});
+    // Continue until all nodes have been processed.
+    while (!nodeQueue.empty())
+    {
+        // Get the number of nodes present at the current level.
+        //
+        // We store this separately to ensure that we process
+        // only the nodes belonging to the current level.
+        int levelSize = nodeQueue.size();
+        // Process all nodes belonging to the current level.
+        for (int nodeIndex = 0; nodeIndex < levelSize; nodeIndex++)
+        {
+            // Get the level of the front node in the queue.
+            int currentLevel = nodeQueue.front().second;
+            // Get the current node from the queue.
+            TreeNode* currentNode = nodeQueue.front().first;
+            // Remove the current node because we are processing it.
+            nodeQueue.pop();
+            // Check whether we have already stored a node
+            // for the current level.
+            //
+            // WHY CHECK count()?
+            //
+            // Since we insert left children before right children,
+            // BFS processes nodes from left to right at each level.
+            //
+            // Therefore, the FIRST node encountered at a level
+            // is the leftmost node visible from that level.
+            //
+            // We insert its value only if the current level
+            // does not already exist in the map.
+            //
+            // This prevents subsequent nodes at the same level
+            // from overwriting the leftmost node's value.
+            if (leftmostNodeAtLevel.count(currentLevel) == 0)
+            {
+                leftmostNodeAtLevel[currentLevel] = currentNode->val;
+            }
+            // If the left child exists, insert it into the queue.
+            //
+            // Its level will be one greater than its parent's level.
+            if (currentNode->left != nullptr)
+            {
+                nodeQueue.push({currentNode->left, currentLevel + 1});
+            }
+            // If the right child exists, insert it into the queue.
+            //
+            // Its level will also be one greater than its parent's level.
+            if (currentNode->right != nullptr)
+            {
+                nodeQueue.push({currentNode->right, currentLevel + 1});
+            }
+        }
+    }
+    // Iterate through the map to collect the leftmost node values
+    // in top-to-bottom level order.
+    //
+    // WHY?
+    // The map automatically maintains keys in ascending order.
+    // Since the keys represent levels (0, 1, 2, 3...),
+    // the values are collected in the correct order.
+    for (auto levelEntry : leftmostNodeAtLevel)
+    {
+        leftSideViewNodes.push_back(levelEntry.second);
+    }
+    // Return the left-side view of the binary tree.
+    return leftSideViewNodes;
+}
+
+//----------------------------------------------//
+// Left View of Binary Tree - GFG
+//
+// Approach: DFS (Depth First Search)
+//
+// We traverse the binary tree using DFS, visiting the LEFT child
+// before the RIGHT child.
+//
+// This ensures that the first node we encounter at every depth
+// is the leftmost node visible from the left side.
+void leftViewDFSHelper(TreeNode* currentNode, int currentDepth, vector<int>& leftSideViewNodes)
+{
+    // Base case:
+    // If the current node is NULL, there is nothing to process.
+    if (currentNode == nullptr)
+    {
+        return;
+    }
+    // Check whether we are visiting this depth for the first time.
+    //
+    // WHY?
+    // Since we traverse the LEFT subtree before the RIGHT subtree,
+    // the first node encountered at any depth is the leftmost node
+    // visible from that depth.
+    //
+    // We start currentDepth from 0.
+    // Therefore, vector size represents the number of depths
+    // for which we have already stored a left-side view node.
+    //
+    // If vector size == currentDepth, it means we haven't stored
+    // a node for the current depth yet.
+    if (leftSideViewNodes.size() == currentDepth)
+    {
+        // Store the first node encountered at this depth.
+        leftSideViewNodes.push_back(currentNode->val);
+    }
+    // FIRST: Explore the left subtree.
+    //
+    // We visit the left child first so that leftmost nodes
+    // get the opportunity to be stored before right-side nodes.
+    //
+    // Move to the next depth by increasing currentDepth by 1.
+    leftViewDFSHelper(currentNode->left, currentDepth + 1, leftSideViewNodes);
+    // SECOND: Explore the right subtree.
+    //
+    // If no node was found at this depth through the left subtree,
+    // the first available node from the right subtree will be stored.
+    //
+    // However, if a node has already been stored at this depth,
+    // the condition above will prevent it from being overwritten.
+    leftViewDFSHelper(currentNode->right, currentDepth + 1, leftSideViewNodes);
+}
+
+vector<int> leftViewDFS(TreeNode* root)
+{
+    // Stores the leftmost visible node at each depth.
+    vector<int> leftSideViewNodes;
+    // Start DFS traversal from the root at depth 0.
+    //
+    // We use 0-based indexing:
+    // Root      -> Depth 0
+    // Root Child -> Depth 1
+    // Next Level -> Depth 2
+    leftViewDFSHelper(root, 0, leftSideViewNodes);
+    // Return the left-side view of the binary tree.
+    return leftSideViewNodes;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(2);
+//    root->right = new TreeNode(3);
+//    root->left->left = new TreeNode(4);
+//    root->left->left->left = new TreeNode(5);
+//    root->left->left->right = new TreeNode(6);
+//    vector<int> rightView = leftViewDFS(root);
+//    for(auto item : rightView){
+//        cout << item << " ";
+//    }
+//    cout << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
