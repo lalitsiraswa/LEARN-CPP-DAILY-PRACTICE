@@ -1,4 +1,5 @@
 #include <iostream>
+#include <map>
 using namespace std;
 //----------------------------------------------//----------------------------------------------//
 struct TreeNode{
@@ -222,6 +223,259 @@ int widthOfBinaryTree(TreeNode* root)
 //    root->left->left->left = new TreeNode(6);
 //    root->right->right->left = new TreeNode(7);
 //    cout << widthOfBinaryTree(root) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
+// 199. Binary Tree Right Side View
+//
+// Approach: Level Order Traversal (BFS)
+//
+// The right-side view contains the rightmost node
+// visible at every level of the binary tree.
+vector<int> rightSideView(TreeNode* root)
+{
+    // Stores the values of nodes visible from the right side.
+    vector<int> rightSideViewNodes;
+    // If the tree is empty, there are no visible nodes.
+    if (root == nullptr)
+    {
+        return rightSideViewNodes;
+    }
+    // Create a queue to perform level-order traversal (BFS).
+    //
+    // We use a queue because BFS processes nodes level by level.
+    queue<TreeNode*> nodeQueue;
+    // Start the traversal by inserting the root node.
+    nodeQueue.push(root);
+    // Continue until all levels of the tree have been processed.
+    while (!nodeQueue.empty())
+    {
+        // Get the number of nodes present at the current level.
+        //
+        // WHY?
+        // We need this value to identify when we have reached
+        // the last node of the current level.
+        //
+        // Storing it separately ensures that we process only
+        // the nodes belonging to the current level in this iteration.
+        int levelSize = nodeQueue.size();
+        // Process all nodes belonging to the current level.
+        for (int nodeIndex = 0; nodeIndex < levelSize; nodeIndex++)
+        {
+            // Get the front node from the queue.
+            TreeNode* currentNode = nodeQueue.front();
+            // Remove the current node because we are processing it.
+            nodeQueue.pop();
+            // The last node processed at each level is the
+            // rightmost node because we insert left children
+            // before right children into the queue.
+            //
+            // Therefore, this node will be visible from the right side.
+            if (nodeIndex == levelSize - 1)
+            {
+                rightSideViewNodes.push_back(currentNode->val);
+            }
+            // If the left child exists, add it to the queue.
+            //
+            // We process left children first so that the rightmost
+            // node of the level is processed last.
+            if (currentNode->left != nullptr)
+            {
+                nodeQueue.push(currentNode->left);
+            }
+            // If the right child exists, add it to the queue.
+            //
+            // Right children are inserted after left children,
+            // ensuring that the rightmost node is processed last.
+            if (currentNode->right != nullptr)
+            {
+                nodeQueue.push(currentNode->right);
+            }
+        }
+    }
+    // Return the values of all rightmost nodes, one from each level.
+    return rightSideViewNodes;
+}
+
+//----------------------------------------------//
+// 199. Binary Tree Right Side View
+//
+// Approach: BFS + Map + Level Indexing
+//
+// We perform level-order traversal and maintain a map
+// where the key represents the level and the value
+// represents the rightmost node's value at that level.
+vector<int> rightSideViewUsingRowIndex(TreeNode* root)
+{
+    // Stores the values of nodes visible from the right side.
+    vector<int> rightSideViewNodes;
+    // If the tree is empty, there are no visible nodes.
+    if (root == nullptr)
+    {
+        return rightSideViewNodes;
+    }
+    // Stores the rightmost node's value at each level.
+    //
+    // Key   = Level of the node.
+    // Value = Value of the rightmost node at that level.
+    //
+    // WHY MAP?
+    // A map stores keys in sorted order.
+    // Therefore, when we iterate over it later, we get
+    // the node values in top-to-bottom level order.
+    map<int, int> rightmostNodeAtLevel;
+    // Queue stores a pair containing:
+    // 1. TreeNode* : Pointer to the current tree node.
+    // 2. int       : Level (row index) of the current node.
+    //
+    // We use BFS because we need to process nodes level by level.
+    queue<pair<TreeNode*, int>> nodeQueue;
+    // The root node belongs to level 0.
+    nodeQueue.push({root, 0});
+    // Continue until all nodes have been processed.
+    while (!nodeQueue.empty())
+    {
+        // Get the number of nodes present at the current level.
+        //
+        // We store this separately to ensure that we process
+        // only the nodes belonging to the current level.
+        int levelSize = nodeQueue.size();
+        // Process all nodes at the current level.
+        for (int nodeIndex = 0; nodeIndex < levelSize; nodeIndex++)
+        {
+            // Get the level of the front node in the queue.
+            int currentLevel = nodeQueue.front().second;
+            // Get the current node from the queue.
+            TreeNode* currentNode = nodeQueue.front().first;
+            // Remove the current node because we are processing it.
+            nodeQueue.pop();
+            // Update the rightmost node's value for this level.
+            //
+            // WHY DOES THIS WORK?
+            //
+            // We insert the left child first and the right child
+            // second into the queue.
+            //
+            // Therefore, nodes at each level are processed
+            // from left to right.
+            //
+            // Every time we encounter a node at the same level,
+            // we overwrite the previous value in the map.
+            //
+            // Consequently, after processing the entire level,
+            // the map contains the rightmost node's value.
+            rightmostNodeAtLevel[currentLevel] = currentNode->val;
+            // If the left child exists, insert it into the queue.
+            //
+            // Its level will be one greater than its parent's level.
+            if (currentNode->left != nullptr)
+            {
+                nodeQueue.push({currentNode->left, currentLevel + 1});
+            }
+
+            // If the right child exists, insert it into the queue.
+            //
+            // Its level will also be one greater than its parent's level.
+            if (currentNode->right != nullptr)
+            {
+                nodeQueue.push({currentNode->right, currentLevel + 1});
+            }
+        }
+    }
+    // Iterate through the map to collect the rightmost node
+    // values in top-to-bottom level order.
+    //
+    // WHY?
+    // The map automatically maintains keys in ascending order.
+    // Since the keys represent levels (0, 1, 2, 3...),
+    // the values are collected in the correct order.
+    for (auto levelEntry : rightmostNodeAtLevel)
+    {
+        rightSideViewNodes.push_back(levelEntry.second);
+    }
+    // Return the right-side view of the binary tree.
+    return rightSideViewNodes;
+}
+
+//----------------------------------------------//
+// 199. Binary Tree Right Side View
+//
+// Approach: DFS (Depth First Search)
+//
+// We traverse the binary tree using DFS, visiting the RIGHT child
+// before the LEFT child.
+//
+// This ensures that the first node we encounter at every level
+// is the rightmost node visible from the right side.
+void rightSideViewDFSHelper(TreeNode* currentNode, vector<int>& rightSideViewNodes,int currentDepth)
+{
+    // Base case:
+    // If the current node is NULL, there is nothing to process.
+    if (currentNode == nullptr)
+    {
+        return;
+    }
+    // Check whether we are visiting this depth for the first time.
+    //
+    // WHY?
+    // Since we traverse the RIGHT subtree before the LEFT subtree,
+    // the first node encountered at any depth is the rightmost node
+    // visible from that depth.
+    //
+    // The vector size represents the number of levels for which
+    // we have already stored a right-side view node.
+    //
+    // If vector size < currentDepth, it means we haven't stored
+    // a node for the current depth yet.
+    if (rightSideViewNodes.size() < currentDepth)
+    {
+        // Store the first node encountered at this depth.
+        rightSideViewNodes.push_back(currentNode->val);
+    }
+    // FIRST: Explore the right subtree.
+    //
+    // We visit the right child first so that rightmost nodes
+    // get the opportunity to be stored before left-side nodes.
+    //
+    // Move to the next depth by increasing currentDepth by 1.
+    rightSideViewDFSHelper(currentNode->right, rightSideViewNodes,currentDepth + 1);
+    // SECOND: Explore the left subtree.
+    //
+    // If no node was found at this depth through the right subtree,
+    // the first available node from the left subtree will be stored.
+    //
+    // However, if a node has already been stored at this depth,
+    // the condition above will prevent it from being overwritten.
+    rightSideViewDFSHelper(currentNode->left, rightSideViewNodes, currentDepth + 1);
+}
+
+vector<int> rightSideViewDFS(TreeNode* root)
+{
+    // Stores the rightmost visible node at each depth.
+    vector<int> rightSideViewNodes;
+    // Start DFS traversal from the root at depth 1.
+    //
+    // We use depth 1 for the root because the first level
+    // of the binary tree is considered level 1 in this approach.
+    rightSideViewDFSHelper(root, rightSideViewNodes, 1);
+    // Return the right-side view of the binary tree.
+    return rightSideViewNodes;
+}
+
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(2);
+//    root->right = new TreeNode(3);
+//    root->left->left = new TreeNode(4);
+//    root->left->left->left = new TreeNode(5);
+//    root->left->left->right = new TreeNode(6);
+//    vector<int> rightView = rightSideViewDFS(root);
+//    for(auto item : rightView){
+//        cout << item << " ";
+//    }
+//    cout << endl;
 //    return 0;
 //}
 
