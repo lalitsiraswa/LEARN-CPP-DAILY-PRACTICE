@@ -1147,3 +1147,126 @@ vector<int> bottomViewDfs(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 2385. Amount of Time for Binary Tree to Be Infected
+// Step 1: Find the node whose value matches the infection start value.
+TreeNode* findTargetNode(TreeNode* root, int targetValue) {
+    // Stores the node that matches the target value.
+    TreeNode* targetNode = nullptr;
+    // Use BFS to search for the target node.
+    queue<TreeNode*> bfsQueue;
+    bfsQueue.push(root);
+    while (!bfsQueue.empty()) {
+        TreeNode* currentNode = bfsQueue.front();
+        bfsQueue.pop();
+        // If the current node matches the target value,
+        // we have found the starting point of infection.
+        if (targetValue == currentNode->val) {
+            targetNode = currentNode;
+            break;
+        }
+        // Add the left child to the queue if it exists.
+        if (currentNode->left != nullptr) {
+            bfsQueue.push(currentNode->left);
+        }
+        // Add the right child to the queue if it exists.
+        if (currentNode->right != nullptr) {
+            bfsQueue.push(currentNode->right);
+        }
+    }
+    return targetNode;
+}
+
+// Step 2: Build a mapping of every node to its parent node.
+// This allows infection to spread upwards as well as downwards.
+void findParent(TreeNode* root, unordered_map<TreeNode*, TreeNode*>& parentMap) {
+    // Use BFS to visit every node in the tree.
+    queue<TreeNode*> bfsQueue;
+    bfsQueue.push(root);
+    while (!bfsQueue.empty()) {
+        TreeNode* currentNode = bfsQueue.front();
+        bfsQueue.pop();
+        // If a left child exists:
+        // - Add it to the BFS queue.
+        // - Store its parent in the parent map.
+        if (currentNode->left != nullptr) {
+            bfsQueue.push(currentNode->left);
+            parentMap[currentNode->left] = currentNode;
+        }
+        // If a right child exists:
+        // - Add it to the BFS queue.
+        // - Store its parent in the parent map.
+        if (currentNode->right != nullptr) {
+            bfsQueue.push(currentNode->right);
+            parentMap[currentNode->right] = currentNode;
+        }
+    }
+}
+
+int amountOfTime(TreeNode* root, int start) {
+    // Step 1: Find the node from which the infection starts.
+    TreeNode* startNode = findTargetNode(root, start);
+    // Step 2: Build the parent mapping.
+    unordered_map<TreeNode*, TreeNode*> parentMap;
+    findParent(root, parentMap);
+    // Step 3: Maintain a visited map to prevent infecting
+    // an already infected node again.
+    unordered_map<TreeNode*, bool> visited;
+    // Step 4: Start BFS from the infection starting node.
+    queue<TreeNode*> bfsQueue;
+    bfsQueue.push(startNode);
+    // Initialize total infection time to -1.
+    //
+    // The first BFS level contains only the starting node,
+    // which is already infected at time 0.
+    // Incrementing before processing each level gives:
+    // Level 0 -> Time 0
+    // Level 1 -> Time 1
+    // Level 2 -> Time 2, and so on.
+    int totalTime = -1;
+    // Step 5: Spread infection level by level until
+    // every node in the tree has been visited.
+    while (!bfsQueue.empty()) {
+        // Each BFS level represents one unit of time.
+        totalTime++;
+        // Number of nodes currently waiting in this level.
+        int levelSize = bfsQueue.size();
+        for (int i = 0; i < levelSize; i++) {
+            TreeNode* currentNode = bfsQueue.front();
+            bfsQueue.pop();
+            // Mark the current node as infected/visited.
+            visited[currentNode] = true;
+            // Spread infection to the left child if it exists
+            // and has not already been visited.
+            if (currentNode->left != nullptr && !visited[currentNode->left]) {
+                bfsQueue.push(currentNode->left);
+            }
+            // Spread infection to the right child if it exists
+            // and has not already been visited.
+            if (currentNode->right != nullptr && !visited[currentNode->right]) {
+                bfsQueue.push(currentNode->right);
+            }
+            // Spread infection to the parent if it exists
+            // and has not already been visited.
+            if (parentMap.count(currentNode) != 0 && !visited[parentMap[currentNode]]) {
+                bfsQueue.push(parentMap[currentNode]);
+            }
+        }
+    }
+    // Return the time required to infect the entire tree.
+    return totalTime;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(5);
+//    root->right = new TreeNode(3);
+//    root->left->right = new TreeNode(4);
+//    root->left->right->left = new TreeNode(9);
+//    root->left->right->right = new TreeNode(2);
+//    root->right->left = new TreeNode(10);
+//    root->right->right = new TreeNode(6);
+//    cout << amountOfTime(root, 3) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
