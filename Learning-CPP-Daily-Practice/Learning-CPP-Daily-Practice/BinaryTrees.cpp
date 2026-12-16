@@ -887,3 +887,114 @@ vector<int> topViewDfs(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 863. All Nodes Distance K in Binary Tree
+// Step 1: Build a mapping of each node to its parent node.
+// This allows us to traverse the tree in all three directions:
+// 1. Left child
+// 2. Right child
+// 3. Parent node
+void findParentNode(TreeNode* root, unordered_map<TreeNode*, TreeNode*>& parentMap) {
+    // Use BFS to visit every node in the binary tree.
+    queue<TreeNode*> bfsQueue;
+    bfsQueue.push(root);
+    while (!bfsQueue.empty()) {
+        TreeNode* currentNode = bfsQueue.front();
+        bfsQueue.pop();
+        // If a left child exists:
+        // - Add it to the BFS queue.
+        // - Store its parent in the parent map.
+        if (currentNode->left != nullptr) {
+            bfsQueue.push(currentNode->left);
+            parentMap[currentNode->left] = currentNode;
+        }
+        // If a right child exists:
+        // - Add it to the BFS queue.
+        // - Store its parent in the parent map.
+        if (currentNode->right != nullptr) {
+            bfsQueue.push(currentNode->right);
+            parentMap[currentNode->right] = currentNode;
+        }
+    }
+}
+
+vector<int> distanceK(TreeNode* root, TreeNode* target, int k) {
+    vector<int> nodesAtDistanceK;
+    // Handle an empty tree.
+    if (root == nullptr) {
+        return nodesAtDistanceK;
+    }
+    // Step 1: Create a mapping of every node to its parent.
+    unordered_map<TreeNode*, TreeNode*> parentMap;
+    findParentNode(root, parentMap);
+    // Step 2: Maintain a visited map to prevent revisiting nodes.
+    // This is important because we can now move both upwards
+    // (to the parent) and downwards (to the children).
+    unordered_map<TreeNode*, bool> visited;
+    // Step 3: Start BFS traversal from the target node.
+    queue<TreeNode*> bfsQueue;
+    bfsQueue.push(target);
+    // Tracks the current distance from the target node.
+    int currentDistance = 0;
+    // Step 4: Perform BFS until we reach distance K.
+    while (!bfsQueue.empty()) {
+        // Once we reach distance K, stop expanding further.
+        // All nodes currently in the queue are exactly K
+        // edges away from the target node.
+        if (currentDistance == k) {
+            break;
+        }
+        // Move to the next distance level.
+        currentDistance++;
+        // Process only the nodes belonging to the current level.
+        int levelSize = bfsQueue.size();
+        for (int i = 0; i < levelSize; i++) {
+            TreeNode* currentNode = bfsQueue.front();
+            bfsQueue.pop();
+            // Mark the current node as visited.
+            visited[currentNode] = true;
+            // Explore the left child if it exists and
+            // has not already been visited.
+            if (currentNode->left != nullptr && !visited[currentNode->left]) {
+                bfsQueue.push(currentNode->left);
+            }
+            // Explore the right child if it exists and
+            // has not already been visited.
+            if (currentNode->right != nullptr && !visited[currentNode->right]) {
+                bfsQueue.push(currentNode->right);
+            }
+            // Explore the parent node if it exists and
+            // has not already been visited.
+            if (parentMap.count(currentNode) != 0 && !visited[parentMap[currentNode]]) {
+                bfsQueue.push(parentMap[currentNode]);
+            }
+        }
+    }
+    // Step 5: Collect the values of all nodes remaining
+    // in the queue. These nodes are exactly K distance
+    // away from the target node.
+    while (!bfsQueue.empty()) {
+        nodesAtDistanceK.push_back(bfsQueue.front()->val);
+        bfsQueue.pop();
+    }
+    return nodesAtDistanceK;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(3);
+//    root->left = new TreeNode(5);
+//    root->right = new TreeNode(1);
+//    root->left->left = new TreeNode(6);
+//    root->left->right = new TreeNode(2);
+//    root->left->right->left = new TreeNode(7);
+//    root->left->right->right = new TreeNode(4);
+//    root->right->left = new TreeNode(0);
+//    root->right->right = new TreeNode(8);
+//    vector<int> nodesAtDistanceK = distanceK(root, root->left, 2);
+//    cout << endl;
+//    for(auto item : nodesAtDistanceK){
+//        cout << item << " ";
+//    }
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
