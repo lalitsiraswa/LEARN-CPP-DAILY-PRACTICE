@@ -998,3 +998,152 @@ vector<int> distanceK(TreeNode* root, TreeNode* target, int k) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Bottom View of Binary Tree - GFG
+vector<int> bottomViewBfs(TreeNode* root) {
+    vector<int> bottomViewNodes;
+    // Handle an empty binary tree.
+    if (root == nullptr) {
+        return bottomViewNodes;
+    }
+    // Step 1: Perform BFS traversal.
+    // Each queue entry stores:
+    // - TreeNode*: Pointer to the current node.
+    // - int: Horizontal distance (column) from the root.
+    //
+    // Root has horizontal distance 0.
+    // Left child has horizontal distance -1.
+    // Right child has horizontal distance +1.
+    queue<pair<TreeNode*, int>> bfsQueue;
+    // Step 2: Store the bottommost node's value
+    // for each horizontal distance.
+    //
+    // Key   = Horizontal distance (column).
+    // Value = Node value visible from the bottom.
+    //
+    // Using map keeps columns sorted from left to right.
+    map<int, int> bottomViewMap;
+    // Start BFS traversal from the root at column 0.
+    bfsQueue.push({root, 0});
+    while (!bfsQueue.empty()) {
+        // Get the current node and its horizontal distance.
+        TreeNode* currentNode = bfsQueue.front().first;
+        int currentColumn = bfsQueue.front().second;
+        bfsQueue.pop();
+        // Update the bottom view for this column.
+        //
+        // Since BFS processes nodes level by level,
+        // deeper nodes are processed after shallower nodes.
+        // Therefore, updating the value ensures that the
+        // bottommost encountered node remains in the map.
+        //
+        // If multiple nodes have the same column and depth,
+        // BFS traversal order determines which one remains.
+        bottomViewMap[currentColumn] = currentNode->val;
+        // Explore the left child.
+        // Moving left decreases the horizontal distance by 1.
+        if (currentNode->left != nullptr) {
+            bfsQueue.push({currentNode->left, currentColumn - 1});
+        }
+        // Explore the right child.
+        // Moving right increases the horizontal distance by 1.
+        if (currentNode->right != nullptr) {
+            bfsQueue.push({currentNode->right, currentColumn + 1});
+        }
+    }
+    // Step 3: Extract node values from the map.
+    //
+    // Since map stores keys in sorted order,
+    // iterating over it gives the bottom view
+    // from the leftmost column to the rightmost column.
+    for (auto entry : bottomViewMap) {
+        bottomViewNodes.push_back(entry.second);
+    }
+    return bottomViewNodes;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(20);
+//    root->left = new TreeNode(8);
+//    root->right = new TreeNode(22);
+//    root->left->left = new TreeNode(5);
+//    root->left->right = new TreeNode(3);
+//    root->left->right->left = new TreeNode(10);
+//    root->left->right->right = new TreeNode(14);
+//    root->right->left = new TreeNode(4);
+//    root->right->right = new TreeNode(25);
+//    root->right->right->left = new TreeNode(28);
+//    vector<int> bottomViewNodes =  bottomViewBfs(root);
+//    for(auto item : bottomViewNodes){
+//        cout << item << " ";
+//    }
+//    return 0;
+//}
+
+//----------------------------------------------//
+// Bottom View of Binary Tree - DFS Approach
+// Performs DFS traversal while maintaining the horizontal distance
+// and vertical depth of every node.
+void bottomViewDfsHelper(TreeNode* root, map<int, pair<int, int>>& bottomViewMap, int currentRow, int currentColumn) {
+    // Base case: Stop recursion when we reach a null node.
+    if (root == nullptr) {
+        return;
+    }
+    // Check whether this horizontal distance has been encountered
+    // for the first time.
+    if (bottomViewMap.count(currentColumn) == 0) {
+        // Store the current row and node value.
+        // Map key   = Horizontal distance (column).
+        // Map value = {Vertical depth (row), Node value}.
+        bottomViewMap[currentColumn] = {currentRow, root->val};
+    }
+    // If another node exists at the same horizontal distance,
+    // update the map when:
+    // 1. The current node is deeper than the previously stored node.
+    // 2. The current node has the same depth as the stored node.
+    //
+    // In case of equal depth and horizontal distance, the later
+    // visited node takes precedence.
+    if (bottomViewMap.count(currentColumn) != 0 && bottomViewMap[currentColumn].first <= currentRow) {
+        bottomViewMap[currentColumn] = {currentRow, root->val};
+    }
+    // Traverse the left subtree.
+    // Moving left increases the row by 1 and decreases the column by 1.
+    bottomViewDfsHelper(root->left, bottomViewMap, currentRow + 1, currentColumn - 1);
+    // Traverse the right subtree.
+    // Moving right increases the row by 1 and increases the column by 1.
+    bottomViewDfsHelper( root->right, bottomViewMap, currentRow + 1, currentColumn + 1);
+}
+
+vector<int> bottomViewDfs(TreeNode* root) {
+    vector<int> bottomViewNodes;
+    // Store the bottommost node for every horizontal distance.
+    map<int, pair<int, int>> bottomViewMap;
+    // Start DFS traversal from the root.
+    // Root has row = 0 and column = 0.
+    bottomViewDfsHelper(root, bottomViewMap, 0, 0);
+    // Extract node values from the map.
+    // Since map maintains sorted keys, the result is
+    // arranged from the leftmost column to the rightmost column.
+    for (auto entry : bottomViewMap) {
+        bottomViewNodes.push_back(entry.second.second);
+    }
+    return bottomViewNodes;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(20);
+//    root->left = new TreeNode(40);
+//    root->right = new TreeNode(60);
+//    root->right->right = new TreeNode(70);
+//    root->left->left = new TreeNode(80);
+//    root->left->right = new TreeNode(100);
+//    root->left->right->right = new TreeNode(120);
+//    root->left->right->right->right = new TreeNode(140);
+//    vector<int> bottomViewNodes =  bottomViewDfs(root);
+//    for(auto item : bottomViewNodes){
+//        cout << item << " ";
+//    }
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
