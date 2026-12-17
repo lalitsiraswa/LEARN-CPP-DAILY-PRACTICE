@@ -1,5 +1,6 @@
 #include <iostream>
 #include <map>
+#include <set>
 using namespace std;
 //----------------------------------------------//----------------------------------------------//
 struct TreeNode{
@@ -1266,6 +1267,163 @@ int amountOfTime(TreeNode* root, int start) {
 //    root->right->left = new TreeNode(10);
 //    root->right->right = new TreeNode(6);
 //    cout << amountOfTime(root, 3) << endl;
+//    return 0;0
+//}
+
+//----------------------------------------------//----------------------------------------------//
+// 987. Vertical Order Traversal of a Binary Tree
+vector<vector<int>> verticalTraversal(TreeNode* root) {
+    // Step 1: Store nodes based on their column, row, and value.
+    //
+    // Outer map:
+    // Key   = Column (horizontal distance).
+    // Value = Another map containing row information.
+    //
+    // Inner map:
+    // Key   = Row (vertical level).
+    // Value = Multiset containing node values at that position.
+    //
+    // Multiset keeps node values sorted when multiple nodes
+    // occupy the same row and column.
+    map<int, map<int, multiset<int>>> verticalOrderMap;
+    // Step 2: Perform BFS traversal.
+    //
+    // Each queue entry stores:
+    // - TreeNode*: Pointer to the current node.
+    // - int: Column (horizontal distance).
+    // - int: Row (vertical level).
+    //
+    // Queue structure:
+    // queue<pair<TreeNode*, pair<column, row>>>
+    queue<pair<TreeNode*, pair<int, int>>> bfsQueue;
+    // Start BFS from the root at column 0 and row 0.
+    bfsQueue.push({root, {0, 0}});
+    while (!bfsQueue.empty()) {
+        // Get the current node and its position information.
+        auto currentEntry = bfsQueue.front();
+        bfsQueue.pop();
+        TreeNode* currentNode = currentEntry.first;
+        // Extract the column (horizontal distance).
+        int currentColumn = currentEntry.second.first;
+        // Extract the row (vertical level).
+        int currentRow = currentEntry.second.second;
+        // Step 3: Store the current node's value at its
+        // corresponding column and row.
+        //
+        // If multiple nodes occupy the same position,
+        // multiset automatically maintains their values in sorted order.
+        verticalOrderMap[currentColumn][currentRow].insert(currentNode->val);
+        // Step 4: Process the left child.
+        //
+        // Moving left:
+        // - Column decreases by 1.
+        // - Row increases by 1.
+        if (currentNode->left != nullptr) {
+            bfsQueue.push({currentNode->left, {currentColumn - 1, currentRow + 1}});
+        }
+        // Step 5: Process the right child.
+        //
+        // Moving right:
+        // - Column increases by 1.
+        // - Row increases by 1.
+        if (currentNode->right != nullptr) {
+            bfsQueue.push({currentNode->right, {currentColumn + 1, currentRow + 1}});
+        }
+    }
+    // Step 6: Construct the final vertical traversal result.
+    vector<vector<int>> verticalOrderNodes;
+    // Iterate through columns from left to right.
+    // Map automatically maintains columns in ascending order.
+    for (auto& columnEntry : verticalOrderMap) {
+        vector<int> currentColumnNodes;
+        // Iterate through rows from top to bottom.
+        // Inner map automatically maintains rows in ascending order.
+        for (auto& rowEntry : columnEntry.second) {
+            // Append all node values at this row and column.
+            // Multiset provides values in ascending order.
+            currentColumnNodes.insert(currentColumnNodes.end(), rowEntry.second.begin(), rowEntry.second.end());
+        }
+        // Add the current column's nodes to the final result.
+        verticalOrderNodes.push_back(currentColumnNodes);
+    }
+    return verticalOrderNodes;
+}
+
+//----------------------------------------------//
+// 987. Vertical Order Traversal of a Binary Tree - DFS Approach
+// Helper function to perform DFS traversal and store nodes
+// according to their column, row, and node value.
+void verticalTraversalDfsHelper(TreeNode* root, int currentRow, int currentColumn, map<int, map<int, multiset<int>>>& verticalOrderMap) {
+    // Base case: Stop recursion when we reach a null node.
+    if (root == nullptr) {
+        return;
+    }
+    // Store the current node's value at its corresponding position.
+    //
+    // Outer map:
+    // Key   = Horizontal distance (column).
+    //
+    // Inner map:
+    // Key   = Vertical level (row).
+    //
+    // Multiset:
+    // Stores node values in ascending order when multiple nodes
+    // occupy the same row and column.
+    verticalOrderMap[currentColumn][currentRow].insert(root->val);
+    // Traverse the left subtree.
+    // Moving left:
+    // - Row increases by 1.
+    // - Column decreases by 1.
+    verticalTraversalDfsHelper(root->left, currentRow + 1, currentColumn - 1, verticalOrderMap);
+    // Traverse the right subtree.
+    // Moving right:
+    // - Row increases by 1.
+    // - Column increases by 1.
+    verticalTraversalDfsHelper(root->right, currentRow + 1, currentColumn + 1, verticalOrderMap);
+}
+
+// Main function to return the vertical order traversal.
+vector<vector<int>> verticalTraversalDfs(TreeNode* root) {
+    // Stores nodes based on their column, row, and values.
+    map<int, map<int, multiset<int>>> verticalOrderMap;
+    // Stores the final vertical traversal result.
+    vector<vector<int>> verticalOrderNodes;
+    // Start DFS traversal from the root.
+    // Root has row = 0 and column = 0.
+    verticalTraversalDfsHelper(root, 0, 0, verticalOrderMap);
+    // Iterate through columns from left to right.
+    // The outer map automatically maintains sorted column order.
+    for (auto& columnEntry : verticalOrderMap) {
+        // Stores all node values belonging to the current column.
+        vector<int> currentColumnNodes;
+        // Iterate through rows from top to bottom.
+        // The inner map automatically maintains sorted row order.
+        for (auto& rowEntry : columnEntry.second) {
+            // Append all node values at the current row and column.
+            // Multiset ensures these values are already sorted.
+            currentColumnNodes.insert(currentColumnNodes.end(), rowEntry.second.begin(), rowEntry.second.end());
+        }
+        // Add the current column's nodes to the final result.
+        verticalOrderNodes.push_back(currentColumnNodes);
+    }
+    return verticalOrderNodes;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(2);
+//    root->right = new TreeNode(3);
+//    root->left->left = new TreeNode(4);
+//    root->left->right = new TreeNode(6);
+//    root->right->left = new TreeNode(5);
+//    root->right->right = new TreeNode(7);
+//    vector<vector<int>> verticalOrderTerversal = verticalTraversalDfs(root);
+//    for(auto row : verticalOrderTerversal){
+//        for(auto item : row){
+//            cout << item << ", ";
+//        }
+//        cout << endl;
+//    }
 //    return 0;
 //}
 
