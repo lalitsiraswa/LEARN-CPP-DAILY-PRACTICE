@@ -1613,3 +1613,223 @@ int diameterOfBinaryTree01(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 236. Lowest Common Ancestor of a Binary Tree
+// DFS helper function to store the ancestor paths of the two target nodes.
+void findAllAncestors(TreeNode* root, unordered_map<TreeNode*, vector<TreeNode*>>& ancestorsMap, vector<TreeNode*>& currentAncestors, TreeNode* p, TreeNode* q){
+    // Base case: If the current node is NULL, stop exploring this path.
+    if(root == nullptr){
+        return;
+    }
+    // Add the current node to the current root-to-node ancestor path.
+    currentAncestors.push_back(root);
+    // Check whether the current node is one of the two target nodes.
+    if(root == p || root == q){
+        // Store the complete root-to-target-node path in the hash map.
+        // The target node is used as the key, and its ancestor path as the value.
+        ancestorsMap[root] = currentAncestors;
+    }
+    // Recursively explore the left subtree.
+    findAllAncestors(root->left, ancestorsMap, currentAncestors, p, q);
+    // Recursively explore the right subtree.
+    findAllAncestors(root->right, ancestorsMap, currentAncestors, p, q);
+    // Backtracking: Remove the current node from the path.
+    // This ensures the current path is correct when exploring another branch.
+    currentAncestors.pop_back();
+}
+
+// Main function to find the Lowest Common Ancestor (LCA).
+TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+    // Stores the ancestor paths of the two target nodes.
+    // Key   : Target node pointer.
+    // Value : Vector containing the path from root to that target node.
+    unordered_map<TreeNode*, vector<TreeNode*>> ancestorsMap;
+    // Temporarily maintains the current root-to-node path during DFS.
+    vector<TreeNode*> currentAncestors;
+    // Perform DFS to find and store the ancestor paths of p and q.
+    findAllAncestors(root, ancestorsMap, currentAncestors, p, q);
+    // Print the stored ancestor paths for debugging purposes.
+    for(auto ancestorEntry : ancestorsMap){
+        cout << ancestorEntry.first->val << " : ";
+        for(auto ancestorNode : ancestorEntry.second){
+            cout << ancestorNode->val << ", ";
+        }
+        cout << endl;
+    }
+    // Stores the Lowest Common Ancestor.
+    TreeNode* lowestCommonAncestorNode;
+    // Retrieve the ancestor path of node p.
+    vector<TreeNode*> nodePAncestors = ancestorsMap[p];
+    // Retrieve the ancestor path of node q.
+    vector<TreeNode*> nodeQAncestors = ancestorsMap[q];
+    // Flag to indicate whether a common ancestor has been found.
+//    bool isCommonAncestorFound = false;
+//    // Traverse the ancestor path of node p from target node towards root.
+//    for(int i = nodePAncestors.size() - 1; i >= 0; i--){
+//        // Traverse the ancestor path of node q from target node towards root.
+//        for(int j = nodeQAncestors.size() - 1; j >= 0; j--){
+//            // Check whether the current ancestors from both paths are the same.
+//            if(nodePAncestors[i] == nodeQAncestors[j]){
+//                // Store the common ancestor.
+//                lowestCommonAncestorNode = nodePAncestors[i];
+//                // Mark that a common ancestor has been found.
+//                isCommonAncestorFound = true;
+//                // Stop searching the ancestor path of q.
+//                break;
+//            }
+//        }
+//        // If a common ancestor is found, stop searching the ancestor path of p.
+//        if(isCommonAncestorFound){
+//            break;
+//        }
+//    }
+    // OR
+    for(int i = 0; i < nodePAncestors.size(); i++){
+        if(i < nodeQAncestors.size() && nodePAncestors[i] == nodeQAncestors[i]){
+            lowestCommonAncestorNode = nodePAncestors[i];
+        }
+        else{
+            break;
+        }
+    }
+    // Return the Lowest Common Ancestor.
+    return lowestCommonAncestorNode;
+}
+
+//----------------------------------------------//
+// 236. Lowest Common Ancestor of a Binary Tree
+// Approach: DFS + Backtracking + Path Comparison
+// Recursive helper function to find the path from the root to a target node.
+bool lowestCommonAncestorByComparePathApproachHelper(TreeNode* root, TreeNode* targetNode, vector<TreeNode*>& currentPath) {
+    // Base case: If the current node is NULL, the target cannot be found here.
+    if(root == nullptr){
+        return false;
+    }
+    // Add the current node to the path.
+    // This maintains the path from the root to the current node.
+    currentPath.push_back(root);
+    // Check whether the current node is the target node.
+    if(root == targetNode){
+        return true;
+    }
+    // Recursively search for the target node in the left subtree.
+    bool isTargetFoundInLeftSubtree = lowestCommonAncestorByComparePathApproachHelper(root->left, targetNode, currentPath);
+    // If the target is found in the left subtree,
+    // return true without removing nodes from the path.
+    if(isTargetFoundInLeftSubtree){
+        return true;
+    }
+    // Recursively search for the target node in the right subtree.
+    bool isTargetFoundInRightSubtree = lowestCommonAncestorByComparePathApproachHelper(root->right, targetNode, currentPath);
+    // If the target is found in the right subtree,
+    // return true without removing nodes from the path.
+    if(isTargetFoundInRightSubtree){
+        return true;
+    }
+    // Backtracking:
+    // The target was not found in either subtree.
+    // Remove the current node because it is not part of the target path.
+    currentPath.pop_back();
+    // Return false because the target node was not found in this subtree.
+    return false;
+}
+
+// Main function to find the Lowest Common Ancestor using path comparison.
+TreeNode* lowestCommonAncestorByComparePathApproach(TreeNode* root, TreeNode* p, TreeNode* q) {
+    // Stores the Lowest Common Ancestor.
+    TreeNode* lowestCommonAncestorNode;
+    // Stores the root-to-p path.
+    vector<TreeNode*> pathForPNode;
+    // Stores the root-to-q path.
+    vector<TreeNode*> pathForQNode;
+    // Find and store the path from root to node p.
+    lowestCommonAncestorByComparePathApproachHelper(root, p, pathForPNode);
+    // Find and store the path from root to node q.
+    lowestCommonAncestorByComparePathApproachHelper(root, q, pathForQNode);
+//    // Flag to indicate whether a common ancestor has been found.
+//    bool isCommonAncestorFound = false;
+//    // Traverse the path of node p from the target node towards the root.
+//    for(int i = pathForPNode.size() - 1; i >= 0; i--){
+//        // Traverse the path of node q from the target node towards the root.
+//        for(int j = pathForQNode.size() - 1; j >= 0; j--){
+//            // Check whether both paths contain the same node.
+//            if(pathForPNode[i] == pathForQNode[j]){
+//                // Store the common ancestor.
+//                lowestCommonAncestorNode = pathForPNode[i];
+//                // Mark that a common ancestor has been found.
+//                isCommonAncestorFound = true;
+//                // Stop searching the path of node q.
+//                break;
+//            }
+//        }
+//        // If a common ancestor is found, stop searching the path of node p.
+//        if(isCommonAncestorFound){
+//            break;
+//        }
+//    }
+    // OR
+    for(int i = 0; i < pathForPNode.size(); i++){
+        if(i < pathForQNode.size() && pathForPNode[i] == pathForQNode[i]){
+            lowestCommonAncestorNode = pathForPNode[i];
+        }
+        else{
+            break;
+        }
+    }
+    // Return the Lowest Common Ancestor.
+    return lowestCommonAncestorNode;
+}
+
+//----------------------------------------------//
+// 236. Lowest Common Ancestor of a Binary Tree
+// Approach: Recursive DFS (Without Extra Data Structures)
+TreeNode* lowestCommonAncestorWithoutExtraSpace(TreeNode* root, TreeNode* p, TreeNode* q) {
+    // Base case 1: If the current node is NULL,
+    // there is nothing to search in this subtree.
+    //
+    // Base case 2: If the current node is either p or q,
+    // return the current node because we have found one of the target nodes.
+    if(root == nullptr || root == p || root == q){
+        return root;
+    }
+    // Recursively search for p or q in the left subtree.
+    // Returns:
+    // - The target node if found.
+    // - The Lowest Common Ancestor if both targets are found below.
+    // - NULL if neither target is found.
+    TreeNode* leftSubtreeResult = lowestCommonAncestorWithoutExtraSpace(root->left, p, q);
+    // Recursively search for p or q in the right subtree.
+    TreeNode* rightSubtreeResult = lowestCommonAncestorWithoutExtraSpace(root->right, p, q);
+    // If nothing is found in the left subtree,
+    // return whatever was found in the right subtree.
+    if(leftSubtreeResult == nullptr){
+        return rightSubtreeResult;
+    }
+    // If nothing is found in the right subtree,
+    // return whatever was found in the left subtree.
+    else if(rightSubtreeResult == nullptr){
+        return leftSubtreeResult;
+    }
+    // If both left and right subtrees return non-NULL values,
+    // it means p and q were found in different subtrees.
+    // Therefore, the current node is their Lowest Common Ancestor.
+    else{
+        return root;
+    }
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(3);
+//    root->left = new TreeNode(5);
+//    root->left->left = new TreeNode(6);
+//    root->left->right = new TreeNode(2);
+//    root->left->right->left = new TreeNode(7);
+//    root->left->right->right = new TreeNode(4);
+//    root->right = new TreeNode(1);
+//    root->right->left = new TreeNode(0);
+//    root->right->right = new TreeNode(8);
+//    TreeNode* commonAncestor = lowestCommonAncestorWithoutExtraSpace(root, root->left, root->left->right->right);
+//    cout << "COMMON ANCESTOR : " << commonAncestor->val << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
