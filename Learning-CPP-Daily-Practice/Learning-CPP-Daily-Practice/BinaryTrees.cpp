@@ -1428,3 +1428,101 @@ vector<vector<int>> verticalTraversalDfs(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+//---------------------------------------------- D F S ----------------------------------------------//
+// 257. Binary Tree Paths
+// Recursive helper function to find all root-to-leaf paths in the binary tree.
+void binaryTreePathsHelper(TreeNode* root, vector<string>& allPaths, string currentPath) {
+    // Base case: If the current node is NULL, there is no path to explore.
+    if(root == nullptr){
+        return;
+    }
+    // Check if the current node is a leaf node.
+    // A leaf node has neither a left child nor a right child.
+    if(root->left == nullptr && root->right == nullptr){
+        // Append the current leaf node's value to the existing path.
+        currentPath += "->" + to_string(root->val);
+        // Store the completed root-to-leaf path in the result vector.
+        allPaths.push_back(currentPath);
+        // Return because we have successfully found and stored a path.
+        return;
+    }
+    // Recursively explore the left subtree.
+    // Append the current node's value to the path before moving left.
+    binaryTreePathsHelper(root->left, allPaths, currentPath + "->" + to_string(root->val));
+    // Recursively explore the right subtree.
+    // Append the current node's value to the path before moving right.
+    binaryTreePathsHelper(root->right, allPaths, currentPath + "->" + to_string(root->val));
+}
+
+// Main function to return all root-to-leaf paths.
+vector<string> binaryTreePaths(TreeNode* root) {
+    // Stores all root-to-leaf paths.
+    vector<string> allPaths;
+    // If the tree is empty, return an empty result.
+    if(root == nullptr){
+        return allPaths;
+    }
+    // Initialize the path with the root node's value.
+    string currentPath = to_string(root->val);
+    // Special case: If the root itself is a leaf node,
+    // it is the only root-to-leaf path.
+    if(root->left == nullptr && root->right == nullptr){
+        allPaths.push_back(currentPath);
+        return allPaths;
+    }
+    // Explore the left subtree to find all root-to-leaf paths.
+    binaryTreePathsHelper(root->left, allPaths, currentPath);
+    // Explore the right subtree to find all root-to-leaf paths.
+    binaryTreePathsHelper(root->right, allPaths, currentPath);
+    // Return all the paths collected during recursion.
+    return allPaths;
+}
+
+
+//----------------------------------------------//
+void binaryTreePathsHelper01(TreeNode* root, vector<string>& binaryTreePaths, string currentPath) {
+    // Base case: If the current node is NULL, there is no path to process.
+    if (root == nullptr) {
+        return;
+    }
+    // Add the current node's value to the path.
+    // If this is the first node, start the path with its value.
+    if (currentPath.empty()) {
+        currentPath = to_string(root->val);
+    }
+    else {
+        // Otherwise, append the current node's value using "->".
+        currentPath += "->" + to_string(root->val);
+    }
+    // If the current node is a leaf node, we have found a complete root-to-leaf path.
+    if (root->left == nullptr && root->right == nullptr) {
+        binaryTreePaths.push_back(currentPath);
+        return;
+    }
+    // Recursively explore the left subtree.
+    binaryTreePathsHelper01(root->left, binaryTreePaths, currentPath);
+    // Recursively explore the right subtree.
+    binaryTreePathsHelper01(root->right, binaryTreePaths, currentPath);
+}
+
+vector<string> binaryTreePaths01(TreeNode* root) {
+    // Stores all root-to-leaf paths.
+    vector<string> binaryTreePaths;
+    // Start DFS from the root with an empty path.
+    binaryTreePathsHelper01(root, binaryTreePaths, "");
+    return binaryTreePaths;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(2);
+//    root->right = new TreeNode(3);
+//    root->left->right = new TreeNode(5);
+//    vector<string> btp = binaryTreePaths01(root);
+//    for(auto path : btp){
+//        cout << path << endl;
+//    }
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
