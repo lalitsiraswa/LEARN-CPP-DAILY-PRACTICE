@@ -1526,3 +1526,90 @@ vector<string> binaryTreePaths01(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 543. Diameter of Binary Tree
+// Recursive helper function to calculate the height of each subtree
+// and update the maximum diameter of the binary tree.
+int diameterOfBinaryTreeHelper(TreeNode* root, int& diameter) {
+    // Base case: An empty node has a height of 0.
+    if(root == nullptr){
+        return 0;
+    }
+    // Recursively calculate the height of the left subtree.
+    int leftSubtreeHeight = diameterOfBinaryTreeHelper(root->left, diameter);
+    // Recursively calculate the height of the right subtree.
+    int rightSubtreeHeight = diameterOfBinaryTreeHelper(root->right, diameter);
+    // Calculate the diameter passing through the current node.
+    // It is the sum of the left and right subtree heights.
+    // Update the maximum diameter if the current diameter is larger.
+    diameter = max(diameter, leftSubtreeHeight + rightSubtreeHeight);
+    // Return the height of the current subtree.
+    // Height = maximum of left and right subtree heights + 1 (current node).
+    return max(leftSubtreeHeight, rightSubtreeHeight) + 1;
+}
+
+// Main function to calculate the diameter of the binary tree.
+int diameterOfBinaryTree(TreeNode* root) {
+    // Stores the maximum diameter (number of edges) found so far.
+    int diameter = 0;
+    // Calculate subtree heights and update the diameter recursively.
+    diameterOfBinaryTreeHelper(root, diameter);
+    // Return the maximum diameter of the binary tree.
+    return diameter;
+}
+
+//----------------------------------------------//
+// 543. Diameter of Binary Tree
+// Recursive helper function to calculate the height of the subtree
+// and update the maximum diameter of the binary tree.
+int diameterOfBinaryTreeHelper01(TreeNode* root, int& diameter) {
+    // Initialize the heights of both subtrees to 0.
+    // If a child does not exist, its subtree height remains 0.
+    int leftSubtreeHeight = 0;
+    int rightSubtreeHeight = 0;
+    // Check if the current node has a left child.
+    if(root->left != nullptr){
+        // Recursively calculate the height of the left subtree.
+        // Add 1 to include the current node's edge to its left child.
+        leftSubtreeHeight = 1 + diameterOfBinaryTreeHelper01(root->left, diameter);
+    }
+    // Check if the current node has a right child.
+    if(root->right != nullptr){
+        // Recursively calculate the height of the right subtree.
+        // Add 1 to include the current node's edge to its right child.
+        rightSubtreeHeight = 1 + diameterOfBinaryTreeHelper01(root->right, diameter);
+    }
+    // Calculate the diameter passing through the current node.
+    // It is the sum of the left and right subtree heights.
+    // Update the maximum diameter if the current diameter is larger.
+    diameter = max(diameter, leftSubtreeHeight + rightSubtreeHeight);
+    // Return the maximum height of the current subtree.
+    // This represents the longest downward path in terms of edges.
+    return max(leftSubtreeHeight, rightSubtreeHeight);
+}
+
+// Main function to calculate the diameter of the binary tree.
+int diameterOfBinaryTree01(TreeNode* root) {
+    // Stores the maximum diameter (number of edges) found so far.
+    int diameter = 0;
+    // If the tree is empty, its diameter is 0.
+    if(root == nullptr){
+        return diameter;
+    }
+    // Calculate subtree heights and update the diameter recursively.
+    diameterOfBinaryTreeHelper01(root, diameter);
+    // Return the maximum diameter found in the binary tree.
+    return diameter;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(5);
+//    root->left = new TreeNode(8);
+//    root->left->left = new TreeNode(3);
+//    root->left->right = new TreeNode(7);
+//    root->right = new TreeNode(6);
+//    root->right->left = new TreeNode(9);
+//    cout << diameterOfBinaryTree01(root) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
