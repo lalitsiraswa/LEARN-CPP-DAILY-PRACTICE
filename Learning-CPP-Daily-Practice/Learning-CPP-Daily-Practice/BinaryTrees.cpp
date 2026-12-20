@@ -1833,3 +1833,189 @@ TreeNode* lowestCommonAncestorWithoutExtraSpace(TreeNode* root, TreeNode* p, Tre
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Tree Boundary Traversal - GFG
+// Function to find the left boundary of the binary tree.
+// Traverses from top to bottom, preferring the left child.
+// If the left child does not exist, it explores the right child.
+bool leftBoundaryTraversal(TreeNode* root, vector<int>& leftBoundaryNodes, int currentLevel){
+    // Base case: If the current node is NULL, stop this path.
+    if(root == nullptr){
+        return false;
+    }
+    // Leaf nodes are not included in the left boundary.
+    // They are collected separately by leafNodesTraversal().
+    if(root->left == nullptr && root->right == nullptr){
+        return true;
+    }
+    // Store only the first boundary node encountered at each level.
+    // This ensures that we collect only one node per level.
+    if(leftBoundaryNodes.size() == currentLevel){
+        leftBoundaryNodes.push_back(root->val);
+    }
+    // Explore the left subtree first.
+    // If the target boundary path is found, return true.
+    // Otherwise, explore the right subtree.
+    if(leftBoundaryTraversal(root->left, leftBoundaryNodes, currentLevel + 1) || leftBoundaryTraversal(root->right, leftBoundaryNodes, currentLevel + 1)){
+        return true;
+    }
+    // Return false if neither subtree contains a leaf.
+    return false;
+}
+
+// ALTERNATIVE / OPTIONAL
+void leftBoundary(TreeNode* root, vector<int> &result)
+{
+    if (root == nullptr)
+        return;
+    if (root->left == nullptr && root->right == nullptr)
+        return;
+    result.push_back(root->val);
+    if (root->left)
+        leftBoundary(root->left, result);
+    else if (root->right)
+        leftBoundary(root->right, result);
+}
+
+// Function to find the right boundary of the binary tree.
+// Traverses from top to bottom, preferring the right child.
+// If the right child does not exist, it explores the left child.
+bool rightBoundaryTraversal(TreeNode* root, vector<int>& rightBoundaryNodes, int currentLevel){
+    // Base case: If the current node is NULL, stop this path.
+    if(root == nullptr){
+        return false;
+    }
+    // Leaf nodes are not included in the right boundary.
+    // They are collected separately by leafNodesTraversal().
+    if(root->left == nullptr && root->right == nullptr){
+        return true;
+    }
+    // Store only the first boundary node encountered at each level.
+    // This ensures that we collect only one node per level.
+    if(rightBoundaryNodes.size() == currentLevel){
+        rightBoundaryNodes.push_back(root->val);
+    }
+    // Explore the right subtree first.
+    // If the target boundary path is found, return true.
+    // Otherwise, explore the left subtree.
+    if(rightBoundaryTraversal(root->right, rightBoundaryNodes, currentLevel + 1) || rightBoundaryTraversal(root->left, rightBoundaryNodes, currentLevel + 1)){
+        return true;
+    }
+    // Return false if neither subtree contains a leaf.
+    return false;
+}
+
+// ALTERNATIVE / OPTIONAL
+void rightBoundary(TreeNode* root, vector<int> &result)
+{
+    if (root == nullptr)
+        return;
+    if (root->left == nullptr && root->right == nullptr)
+        return;
+    result.push_back(root->val);
+    if (root->right)
+        rightBoundary(root->right, result);
+    else if (root->left)
+        rightBoundary(root->left, result);
+}
+
+// Function to collect all leaf nodes from left to right.
+void leafNodesTraversal(TreeNode* root, vector<int>& leafNodes){
+    // Base case: If the current node is NULL, stop recursion.
+    if(root == nullptr){
+        return;
+    }
+    // Check whether the current node is a leaf node.
+    if(root->left == nullptr && root->right == nullptr){
+        // Add the leaf node's value to the result.
+        leafNodes.push_back(root->val);
+        // Return because a leaf node has no children to explore.
+        return;
+    }
+    // Recursively collect leaf nodes from the left subtree.
+    leafNodesTraversal(root->left, leafNodes);
+    // Recursively collect leaf nodes from the right subtree.
+    leafNodesTraversal(root->right, leafNodes);
+}
+
+// Main function to perform boundary traversal of the binary tree.
+vector<int> boundaryTraversal(TreeNode* root) {
+    // Stores the final boundary traversal in anti-clockwise order.
+    vector<int> boundaryTraversalResult;
+    // If the tree is empty, return an empty result.
+    if(root == nullptr){
+        return boundaryTraversalResult;
+    }
+    // -------------------- ROOT --------------------
+    // The root node is always the first node in boundary traversal.
+    vector<int> rootNode = {root->val};
+    // If the root itself is a leaf node, it is the complete boundary.
+    if(root->left == nullptr && root->right == nullptr){
+        return rootNode;
+    }
+    // -------------------- LEFT BOUNDARY --------------------
+    // Stores the left boundary nodes from top to bottom.
+    vector<int> leftBoundaryNodes;
+    // Start collecting the left boundary from the root's left child.
+    // The root is already included separately.
+    leftBoundaryTraversal(root->left, leftBoundaryNodes, 0);
+    // Print the collected left boundary nodes for debugging.
+    cout << "LEFT BOUNDARY : ";
+    for(auto nodeValue : leftBoundaryNodes){
+        cout << nodeValue << ", ";
+    }
+    // -------------------- RIGHT BOUNDARY --------------------
+    // Stores the right boundary nodes from top to bottom.
+    vector<int> rightBoundaryNodes;
+    // Start collecting the right boundary from the root's right child.
+    // The root is already included separately.
+    rightBoundaryTraversal(root->right, rightBoundaryNodes, 0);
+    // Print the collected right boundary nodes for debugging.
+    cout << endl << "RIGHT BOUNDARY : ";
+    for(auto nodeValue : rightBoundaryNodes){
+        cout << nodeValue << ", ";
+    }
+    // -------------------- LEAF NODES --------------------
+    // Stores all leaf nodes from left to right.
+    vector<int> leafNodes;
+    // Collect leaf nodes from the entire binary tree.
+    leafNodesTraversal(root, leafNodes);
+    // Print the collected leaf nodes for debugging.
+    cout << endl << "LEAF NODES : ";
+    for(auto nodeValue : leafNodes){
+        cout << nodeValue << ", ";
+    }
+    // -------------------- FINAL BOUNDARY TRAVERSAL --------------------
+    // Step 1: Add the root node.
+    boundaryTraversalResult.insert( boundaryTraversalResult.end(), rootNode.begin(), rootNode.end());
+    // Step 2: Add the left boundary from top to bottom.
+    boundaryTraversalResult.insert( boundaryTraversalResult.end(), leftBoundaryNodes.begin(), leftBoundaryNodes.end());
+    // Step 3: Add all leaf nodes from left to right.
+    boundaryTraversalResult.insert(boundaryTraversalResult.end(), leafNodes.begin(), leafNodes.end());
+    // Step 4: Reverse the right boundary to get bottom-to-top order.
+    reverse(rightBoundaryNodes.begin(), rightBoundaryNodes.end());
+    // Step 5: Add the reversed right boundary.
+    boundaryTraversalResult.insert( boundaryTraversalResult.end(), rightBoundaryNodes.begin(), rightBoundaryNodes.end());
+    // Return the complete anti-clockwise boundary traversal.
+    return boundaryTraversalResult;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(2);
+//    root->left->left = new TreeNode(4);
+//    root->left->right = new TreeNode(5);
+//    root->left->right->left = new TreeNode(8);
+//    root->left->right->right = new TreeNode(9);
+//    root->right = new TreeNode(3);
+//    root->right->left = new TreeNode(6);
+//    root->right->right = new TreeNode(7);
+//    vector<int> boundaryOrderTraversal = boundaryTraversal(root);
+//    cout << endl << "BOUNDARY ORDER TRAVERSAL : ";
+//    for(auto node : boundaryOrderTraversal){
+//        cout << node << ", ";
+//    }
+//    cout << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
