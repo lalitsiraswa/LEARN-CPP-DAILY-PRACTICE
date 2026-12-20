@@ -2019,3 +2019,138 @@ vector<int> boundaryTraversal(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 103. Binary Tree Zigzag Level Order Traversal - BFS
+vector<vector<int>> zigzagLevelOrder(TreeNode* root) {
+    // Stores the final zigzag level order traversal.
+    // Each inner vector represents the nodes at a particular level.
+    vector<vector<int>> zigzagTraversal;
+    // If the tree is empty, return an empty result.
+    if(root == nullptr){
+        return zigzagTraversal;
+    }
+    // Queue is used to perform Breadth-First Search (BFS).
+    // It helps us process nodes level by level.
+    queue<TreeNode*> todo;
+    // Start BFS by inserting the root node into the queue.
+    todo.push(root);
+    // Tracks the current level.
+    // Even levels are traversed from left to right.
+    // Odd levels are traversed from right to left.
+    int currentLevel = 0;
+    // Continue BFS until there are no nodes left to process.
+    while(!todo.empty()){
+        // Capture the number of nodes present at the current level.
+        // This ensures that we process only the current level's nodes
+        // before moving to the next level.
+        int currentLevelSize = todo.size();
+        // Create a vector to store all node values at the current level.
+        // Initialize its size with the number of nodes at this level.
+        vector<int> currentLevelNodes(currentLevelSize);
+        // Process all nodes belonging to the current level.
+        for(int i = 0; i < currentLevelSize; i++){
+            // Get the front node from the queue.
+            TreeNode* currentNode = todo.front();
+            // Remove the processed node from the queue.
+            todo.pop();
+            // Store the current node's value at its corresponding index.
+            currentLevelNodes[i] = currentNode->val;
+            // If the current node has a left child,
+            // add it to the queue for processing at the next level.
+            if(currentNode->left != nullptr){
+                todo.push(currentNode->left);
+            }
+            // If the current node has a right child,
+            // add it to the queue for processing at the next level.
+            if(currentNode->right != nullptr){
+                todo.push(currentNode->right);
+            }
+        }
+        // Reverse the current level's nodes if the level is odd.
+        // This gives us right-to-left traversal on odd levels.
+        if(currentLevel % 2 != 0){
+            reverse(currentLevelNodes.begin(), currentLevelNodes.end());
+        }
+        // Add the current level's nodes to the final zigzag traversal.
+        zigzagTraversal.push_back(currentLevelNodes);
+        // Move to the next level.
+        currentLevel += 1;
+    }
+    // Return the complete zigzag level order traversal.
+    return zigzagTraversal;
+}
+
+//----------------------------------------------//
+vector<vector<int>> zigzagLevelOrder01(TreeNode* root) {
+    // Stores the final zigzag level-order traversal.
+    vector<vector<int>> zigzagTraversal;
+    // If the tree is empty, return an empty result.
+    if(root == nullptr){
+        return zigzagTraversal;
+    }
+    // Queue is used to perform level-order traversal (BFS).
+    queue<TreeNode*> todo;
+    todo.push(root);
+    // Tracks the current level, starting from level 0.
+    int currentLevel = 0;
+    while(!todo.empty()){
+        // Capture the number of nodes present at the current level.
+        int currentLevelSize = todo.size();
+        // Create a vector to store all node values at this level.
+        vector<int> currentLevelNodes(currentLevelSize);
+        // Process all nodes belonging to the current level.
+        for(int i = 0; i < currentLevelSize; i++){
+            // Get and remove the front node from the queue.
+            TreeNode* currentNode = todo.front();
+            todo.pop();
+            // For even levels, store values from left to right.
+            if(currentLevel % 2 == 0){
+                currentLevelNodes[i] = currentNode->val;
+            }
+            // For odd levels, store values from right to left.
+            else{
+                currentLevelNodes[(currentLevelSize - 1) - i] = currentNode->val;
+            }
+            // Add the left child to the queue for the next level.
+            if(currentNode->left != nullptr){
+                todo.push(currentNode->left);
+            }
+            // Add the right child to the queue for the next level.
+            if(currentNode->right != nullptr){
+                todo.push(currentNode->right);
+            }
+        }
+        // Add the completed level to the final traversal.
+        zigzagTraversal.push_back(currentLevelNodes);
+        // Move to the next level.
+        currentLevel += 1;
+    }
+    return zigzagTraversal;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(2);
+//    root->left = new TreeNode(4);
+//    root->left->left = new TreeNode(8);
+//    root->left->left->left = new TreeNode(16);
+//    root->left->left->right = new TreeNode(18);
+//    root->left->right = new TreeNode(10);
+//    root->left->right->left = new TreeNode(20);
+//    root->left->right->right = new TreeNode(22);
+//    root->right = new TreeNode(6);
+//    root->right->left = new TreeNode(12);
+//    root->right->left->left = new TreeNode(24);
+//    root->right->left->right = new TreeNode(26);
+//    root->right->right = new TreeNode(14);
+//    root->right->right->left = new TreeNode(28);
+//    root->right->right->right = new TreeNode(30);
+//    vector<vector<int>> zigzagTraversal = zigzagLevelOrder01(root);
+//    for(auto row : zigzagTraversal){
+//        for(auto node : row){
+//            cout << node << ", ";
+//        }
+//        cout << endl;
+//    }
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
