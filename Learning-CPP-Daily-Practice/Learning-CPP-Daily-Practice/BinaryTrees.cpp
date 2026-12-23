@@ -2154,3 +2154,217 @@ vector<vector<int>> zigzagLevelOrder01(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 105. Construct Binary Tree from Preorder and Inorder Traversal
+TreeNode* buildTreeHelper(vector<int>& preorder, vector<int>& inorder, int preorderIndex, int leftBoundary, int rightBoundary) {
+    // Base case:
+    // If the current inorder range is invalid,
+    // there are no elements available to construct a subtree.
+    if (leftBoundary > rightBoundary) {
+        return nullptr;
+    }
+    // Initialize the current node as nullptr.
+    // It will be created once the root element is found
+    // in the current inorder range.
+    TreeNode* currentNode = nullptr;
+    // Flag to check whether the current preorder element
+    // is found in the current inorder range.
+    bool isRootFoundInInorder = false;
+    // Search for the current preorder element in the
+    // specified inorder range to find its position.
+    for (int inorderIndex = leftBoundary; inorderIndex <= rightBoundary; inorderIndex++) {
+        if (preorder[preorderIndex] == inorder[inorderIndex]) {
+            // The current preorder element is found in inorder.
+            // This element represents the root of the current subtree.
+            currentNode = new TreeNode(preorder[preorderIndex]);
+            isRootFoundInInorder = true;
+            // Construct the left subtree.
+            // All elements before the root's position in inorder
+            // belong to the left subtree.
+            //
+            // Move to the next preorder index to process
+            // the next element.
+            currentNode->left = buildTreeHelper(preorder, inorder, preorderIndex + 1, leftBoundary, inorderIndex - 1);
+            // Construct the right subtree.
+            // All elements after the root's position in inorder
+            // belong to the right subtree.
+            //
+            // Continue with the next preorder index.
+            currentNode->right = buildTreeHelper(preorder, inorder, preorderIndex + 1, inorderIndex + 1, rightBoundary);
+        }
+    }
+    // If the current preorder element is not found
+    // in the current inorder range, skip this element
+    // and try the next preorder element.
+    if (!isRootFoundInInorder) {
+        return buildTreeHelper(preorder, inorder, preorderIndex + 1, leftBoundary, rightBoundary);
+    }
+    // Return the constructed node along with its subtrees.
+    return currentNode;
+}
+
+// Wrapper function to construct a binary tree
+// using preorder and inorder traversals.
+TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {
+    // Pointer to store the root of the constructed tree.
+    TreeNode* root;
+    // Start processing preorder elements from index 0.
+    int preorderIndex = 0;
+    // Initially, the entire inorder range is available
+    // for constructing the binary tree.
+    root = buildTreeHelper(preorder, inorder, preorderIndex, 0, inorder.size() - 1);
+    // Return the root of the constructed binary tree.
+    return root;
+}
+
+//----------------------------------------------//
+TreeNode* buildTreeHelper01(vector<int>& preorder, vector<int>& inorder, int& preorderIndex, int leftBoundary, int rightBoundary) {
+    // Base case 1:
+    // If the current inorder range is invalid,
+    // there are no elements available to construct a subtree.
+    if (leftBoundary > rightBoundary) {
+        return nullptr;
+    }
+    // Base case 2:
+    // If all preorder elements have been processed,
+    // there are no more nodes available to construct.
+    if (preorderIndex == preorder.size()) {
+        return nullptr;
+    }
+    // Initialize the current node as nullptr.
+    // It will be created once the root element is found
+    // in the current inorder range.
+    TreeNode* currentNode = nullptr;
+    // Search for the current preorder element in the
+    // specified inorder range to identify its position.
+    for (int inorderIndex = leftBoundary; inorderIndex <= rightBoundary;  inorderIndex++) {
+        if (preorder[preorderIndex] == inorder[inorderIndex]) {
+            // The current preorder element is found in inorder.
+            // This element represents the root of the current subtree.
+            currentNode = new TreeNode(preorder[preorderIndex]);
+            // Move to the next preorder element because
+            // the current root element has been processed.
+            //
+            // preorderIndex is passed by reference, so this
+            // update is shared across recursive function calls.
+            preorderIndex++;
+            // Construct the left subtree.
+            // All elements before the root's position in inorder
+            // belong to the left subtree.
+            //
+            // The updated preorderIndex is used to process
+            // the next available preorder element.
+            currentNode->left = buildTreeHelper01(preorder, inorder, preorderIndex, leftBoundary, inorderIndex - 1);
+            // Construct the right subtree.
+            // All elements after the root's position in inorder
+            // belong to the right subtree.
+            //
+            // Continue using the shared preorderIndex after
+            // the left subtree has been completely constructed.
+            currentNode->right = buildTreeHelper01(preorder, inorder, preorderIndex, inorderIndex + 1, rightBoundary);
+            // The root position has been found and both
+            // subtrees have been constructed.
+            // No need to continue searching the inorder range.
+            break;
+        }
+    }
+    // Return the constructed node.
+    // If no matching element was found, currentNode remains nullptr.
+    return currentNode;
+}
+
+// Wrapper function to construct a binary tree
+// using preorder and inorder traversals.
+TreeNode* buildTree01(vector<int>& preorder, vector<int>& inorder) {
+    // Pointer to store the root of the constructed binary tree.
+    TreeNode* root;
+    // Initialize the preorder index to 0.
+    // This indicates that we start processing from
+    // the first element of the preorder traversal.
+    int preorderIndex = 0;
+    // Construct the binary tree recursively.
+    //
+    // Initially, the entire inorder range is available
+    // for constructing the binary tree.
+    root = buildTreeHelper01(preorder, inorder, preorderIndex, 0, inorder.size() - 1);
+    // Return the root of the constructed binary tree.
+    return root;
+}
+
+//----------------------------------------------//
+TreeNode* buildTreeHelper02(vector<int>& preorder, vector<int>& inorder, int& preorderIndex, int leftBoundary, int rightBoundary, unordered_map<int, int>& inorderIndexMap) {
+    // Base case 1:
+    // If the current inorder range is invalid,
+    // there are no elements available to construct a subtree.
+    if (leftBoundary > rightBoundary) {
+        return nullptr;
+    }
+    // Base case 2:
+    // If all preorder elements have been processed,
+    // there are no more nodes available to construct.
+    if (preorderIndex == preorder.size()) {
+        return nullptr;
+    }
+    // The current preorder element represents the root
+    // of the current subtree.
+    TreeNode* currentNode = new TreeNode(preorder[preorderIndex]);
+    
+    // No explicit boundary check is required for inorderIndex because
+    // preorder and inorder are assumed to represent the same valid binary tree
+    // with unique node values. The preorder traversal selects the root of the
+    // current subtree, and the inorder boundaries guarantee that its position
+    // lies within the current subtree's range.
+
+    // Find the position of the current root element
+    // in the inorder traversal using the hashmap.
+    //
+    // This avoids searching the inorder array repeatedly.
+    int inorderIndex = inorderIndexMap[preorder[preorderIndex]];
+    // Move to the next preorder element because
+    // the current root element has been processed.
+    //
+    // preorderIndex is passed by reference, so its updated
+    // value is shared across all recursive calls.
+    preorderIndex++;
+    // Construct the left subtree.
+    // All elements before the root's position in inorder
+    // belong to the left subtree.
+    currentNode->left = buildTreeHelper02(preorder, inorder, preorderIndex, leftBoundary, inorderIndex - 1, inorderIndexMap);
+    // Construct the right subtree.
+    // All elements after the root's position in inorder
+    // belong to the right subtree.
+    //
+    // Continue using the updated preorderIndex after
+    // the left subtree has been completely constructed.
+    currentNode->right = buildTreeHelper02(preorder, inorder, preorderIndex, inorderIndex + 1, rightBoundary, inorderIndexMap);
+    // Return the constructed node along with its subtrees.
+    return currentNode;
+}
+
+// Wrapper function to construct a binary tree
+// using preorder and inorder traversals.
+TreeNode* buildTree02(vector<int>& preorder, vector<int>& inorder) {
+    // Store each inorder element as the key
+    // and its corresponding index as the value.
+    //
+    // This allows us to find the root's position
+    // in O(1) average time.
+    unordered_map<int, int> inorderIndexMap;
+    for (int index = 0; index < inorder.size(); index++) {
+        inorderIndexMap[inorder[index]] = index;
+    }
+    // Start processing preorder elements from index 0.
+    int preorderIndex = 0;
+    // Initially, the entire inorder range is available
+    // for constructing the binary tree.
+    return buildTreeHelper02(preorder, inorder, preorderIndex, 0, inorder.size() - 1, inorderIndexMap);
+}
+
+//int main(){
+//    vector<int> inorder = {3, 1, 4, 0, 5, 2};
+//    vector<int> preorder = {0, 1, 3, 4, 2, 5};
+//    TreeNode* root = buildTree02(preorder, inorder);
+//    cout << root->val << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
