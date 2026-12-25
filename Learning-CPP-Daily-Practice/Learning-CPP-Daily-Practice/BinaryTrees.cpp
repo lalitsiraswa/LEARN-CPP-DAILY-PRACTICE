@@ -2368,3 +2368,64 @@ TreeNode* buildTree02(vector<int>& preorder, vector<int>& inorder) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Morris traversal for Inorder - GFG / 94. Binary Tree Inorder Traversal - LeetCode
+vector<int> inorderTraversal(TreeNode* root) {
+    vector<int> inorderTraversal;
+    // Start traversal from the root node.
+    TreeNode* currentNode = root;
+    while(currentNode != nullptr) {
+        // Case 1: If the current node does not have a left child,
+        // visit the current node and move to its right child.
+        if(currentNode->left == nullptr) {
+            inorderTraversal.push_back(currentNode->val);
+            currentNode = currentNode->right;
+        }
+        else {
+            // Find the inorder predecessor of the current node.
+            // It is the rightmost node in the current node's left subtree.
+            TreeNode* inorderPredecessor = currentNode->left;
+            // Keep moving right until we reach the rightmost node
+            // or find an existing temporary thread pointing to currentNode.
+            while(inorderPredecessor->right != nullptr && inorderPredecessor->right != currentNode) {
+                inorderPredecessor = inorderPredecessor->right;
+            }
+            // Case 2A: If the inorder predecessor's right pointer is NULL,
+            // create a temporary thread pointing back to the current node.
+            // Then move to the left subtree to process its nodes first.
+            if(inorderPredecessor->right == nullptr) {
+                inorderPredecessor->right = currentNode;
+                currentNode = currentNode->left;
+            }
+            else {
+                // Case 2B: If the predecessor's right pointer already
+                // points to the current node, we have finished processing
+                // the left subtree.
+                // Remove the temporary thread to restore the original tree.
+                inorderPredecessor->right = nullptr;
+                // Visit the current node because inorder follows Left -> Root -> Right.
+                inorderTraversal.push_back(currentNode->val);
+                // Move to the right subtree.
+                currentNode = currentNode->right;
+            }
+        }
+    }
+    // Return the nodes in inorder traversal sequence.
+    return inorderTraversal;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(2);
+//    root->left->left = new TreeNode(4);
+//    root->left->right = new TreeNode(5);
+//    root->left->right->right = new TreeNode(6);
+//    root->right = new TreeNode(3);
+//    vector<int> inorder = inorderTraversal(root);
+//    for(auto node : inorder){
+//        cout << node << ", ";
+//    }
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
+ 
