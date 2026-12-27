@@ -2491,4 +2491,68 @@ vector<int> preorderTraversal(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 124. Binary Tree Maximum Path Sum
+// DRY-RUN
+// Test Case
+//    (1)
+//(-2)   (3)
+int maxPathSumHelper(TreeNode* root, int& maximumPathSum) {
+    // Base case: If the current node is NULL,
+    // it contributes 0 to the path sum.
+    if(root == nullptr) {
+        return 0;
+    }
+    // Recursively calculate the maximum path sum
+    // that can be extended from the left subtree.
+    int leftMaxPathSum = maxPathSumHelper(root->left, maximumPathSum);
+    // Recursively calculate the maximum path sum
+    // that can be extended from the right subtree.
+    int rightMaxPathSum = maxPathSumHelper(root->right, maximumPathSum);
+    // Case 1: The maximum path passes through the current node
+    // and includes contributions from both left and right subtrees.
+    // Path: Left Subtree -> Root -> Right Subtree.
+    maximumPathSum = max(maximumPathSum, leftMaxPathSum + rightMaxPathSum + root->val);
+    // Case 2: The maximum path includes only the left subtree
+    // and the current node.
+    maximumPathSum = max(maximumPathSum, leftMaxPathSum + root->val);
+    // Case 3: The maximum path includes only the right subtree
+    // and the current node.
+    maximumPathSum = max(maximumPathSum, rightMaxPathSum + root->val);
+    // Case 4: The maximum path consists of the current node alone.
+    maximumPathSum = max(maximumPathSum, root->val);
+    // Return the maximum path sum that can be extended
+    // to the parent node.
+    //
+    // We can return either:
+    // 1. Current node + maximum path from the left subtree.
+    // 2. Current node + maximum path from the right subtree.
+    // 3. Current node alone.
+    //
+    // We cannot return a path containing both left and right
+    // subtrees because that would create two branches, which
+    // cannot be extended as a single path by the parent.
+    return max(max(leftMaxPathSum, rightMaxPathSum) + root->val, root->val);
+}
+
+int maxPathSum(TreeNode* root) {
+    // Initialize the global maximum path sum with INT_MIN
+    // because the tree can contain negative values.
+    int maximumPathSum = INT_MIN;
+    // Calculate the maximum path sum using recursion.
+    maxPathSumHelper(root, maximumPathSum);
+    // Return the maximum path sum found in the entire tree.
+    return maximumPathSum;
+}
+
+//int main(){
+//    TreeNode* root = new TreeNode(-10);
+//    root->left = new TreeNode(9);
+//    root->right = new TreeNode(20);
+//    root->right->left = new TreeNode(15);
+//    root->right->right = new TreeNode(7);
+//    cout << maxPathSum(root) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
  
