@@ -1,6 +1,7 @@
 #include <iostream>
 #include <map>
 #include <set>
+#include <sstream>
 using namespace std;
 //----------------------------------------------//----------------------------------------------//
 struct TreeNode{
@@ -2555,4 +2556,217 @@ int maxPathSum(TreeNode* root) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
- 
+// 297. Serialize and Deserialize Binary Tree
+class Codec {
+    // Helper function to extract a node value from the serialized string.
+    // It also handles NULL markers (#) and updates the index accordingly.
+    TreeNode* getNodeFromDataString(string& serializedData, int& index) {
+        string nodeValue = "";
+        // Read the node value until we encounter a NULL marker (#)
+        // or a delimiter (,).
+        while(serializedData[index] != '#' && serializedData[index] != ',') {
+            nodeValue.push_back(serializedData[index++]);
+        }
+        // Move the index forward:
+        // If we encounter '#', skip both '#' and ','.
+        // Otherwise, skip only the ',' delimiter.
+        index += index < serializedData.size() && serializedData[index] == '#' ? 2 : 1;
+        // If the extracted value is empty, it represents a NULL node.
+        // Otherwise, convert the string value into an integer
+        // and create a new TreeNode.
+        return nodeValue.empty() ? nullptr : new TreeNode(stoi(nodeValue));
+    }
+
+public:
+    // Encodes a binary tree into a single string using level-order traversal.
+    string serialize(TreeNode* root) {
+        string serializedData = "";
+        // If the tree is empty, return an empty string.
+        if(root == nullptr) {
+            return serializedData;
+        }
+        // Use a queue to perform level-order traversal (BFS).
+        queue<TreeNode*> todo;
+        todo.push(root);
+        // Store the root node's value in the serialized string.
+        serializedData += to_string(todo.front()->val) + ",";
+        while(!todo.empty()) {
+            // Get the number of nodes currently present at this level.
+            int levelSize = todo.size();
+            for(int i = 0; i < levelSize; i++) {
+                // Get the front node and remove it from the queue.
+                TreeNode* currentNode = todo.front();
+                todo.pop();
+                // Process the left child.
+                if(currentNode->left != nullptr) {
+                    // Store the left child's value.
+                    serializedData += to_string(currentNode->left->val) + ",";
+                    // Add the left child to the queue for further processing.
+                    todo.push(currentNode->left);
+                }
+                else {
+                    // Store '#' to represent a NULL left child.
+                    serializedData.append("#,");
+                }
+                // Process the right child.
+                if(currentNode->right != nullptr) {
+                    // Store the right child's value.
+                    serializedData += to_string(currentNode->right->val) + ",";
+                    // Add the right child to the queue for further processing.
+                    todo.push(currentNode->right);
+                }
+                else {
+                    // Store '#' to represent a NULL right child.
+                    serializedData.append("#,");
+                }
+            }
+        }
+        // Return the serialized representation of the binary tree.
+        return serializedData;
+    }
+
+
+    // Decodes the serialized string and reconstructs the original binary tree.
+    TreeNode* deserialize(string serializedData) {
+        TreeNode* root = nullptr;
+        // If the serialized string is empty, the original tree was empty.
+        if(serializedData.empty()) {
+            return nullptr;
+        }
+        // Index keeps track of our current position in the serialized string.
+        int index = 0;
+        // Use a queue to reconstruct the tree level by level.
+        queue<TreeNode*> todo;
+        // Extract the root node from the serialized string.
+        root = getNodeFromDataString(serializedData, index);
+        // Add the root node to the queue for child reconstruction.
+        todo.push(root);
+        while(!todo.empty()) {
+            // Get the number of nodes currently waiting for their children.
+            int levelSize = todo.size();
+            for(int i = 0; i < levelSize; i++) {
+                // Get the front node whose children need to be reconstructed.
+                TreeNode* currentNode = todo.front();
+                todo.pop();
+                // Extract the left and right children from the serialized string.
+                TreeNode* leftChild = getNodeFromDataString(serializedData, index);
+                TreeNode* rightChild = getNodeFromDataString(serializedData, index);
+                // If the left child is not NULL, attach it to the current node
+                // and add it to the queue for further processing.
+                if(leftChild != nullptr) {
+                    currentNode->left = leftChild;
+                    todo.push(leftChild);
+                }
+                // If the right child is not NULL, attach it to the current node
+                // and add it to the queue for further processing.
+                if(rightChild != nullptr) {
+                    currentNode->right = rightChild;
+                    todo.push(rightChild);
+                }
+            }
+        }
+        // Return the reconstructed binary tree.
+        return root;
+    }
+};
+
+//----------------------------------------------//
+class CodecTuf {
+public:
+    // Encodes a binary tree into a single string using level-order traversal.
+    string serialize(TreeNode* root) {
+        // If the tree is empty, return an empty string.
+        if(root == nullptr) {
+            return "";
+        }
+        // Stringstream is used to build the serialized string efficiently.
+        stringstream serializedData;
+        // Use a queue to perform level-order traversal (BFS).
+        queue<TreeNode*> todo;
+        todo.push(root);
+        while(!todo.empty()) {
+            // Get the front node from the queue and remove it.
+            TreeNode* currentNode = todo.front();
+            todo.pop();
+            // If the current node is NULL, store '#' as a NULL marker.
+            if(currentNode == nullptr) {
+                serializedData << "#,";
+            }
+            else {
+
+                // Store the current node's value followed by a comma.
+                serializedData << currentNode->val << ",";
+                // Add both children to the queue.
+                // NULL children are also added so that the original
+                // tree structure can be reconstructed during deserialization.
+                todo.push(currentNode->left);
+                todo.push(currentNode->right);
+            }
+        }
+        // Convert the stringstream into a string and return it.
+        return serializedData.str();
+    }
+
+    // Decodes the serialized string and reconstructs the original binary tree.
+    TreeNode* deserialize(string serializedData) {
+        // If the serialized string is empty, return an empty tree.
+        if(serializedData.empty()) {
+            return nullptr;
+        }
+        // Create a stringstream to read the serialized data token by token.
+        stringstream dataStream(serializedData);
+        // Temporary string to store each extracted value or NULL marker.
+        string nodeValue;
+        // Extract the first value, which represents the root node.
+        getline(dataStream, nodeValue, ',');
+        // Create the root node using the extracted integer value.
+        TreeNode* root = new TreeNode(stoi(nodeValue));
+        // Use a queue to reconstruct the tree level by level.
+        queue<TreeNode*> todo;
+        todo.push(root);
+        while(!todo.empty()) {
+            // Get the front node whose children need to be reconstructed.
+            TreeNode* currentNode = todo.front();
+            todo.pop();
+            // Extract the next token, which represents the left child.
+            getline(dataStream, nodeValue, ',');
+            // If the extracted value is not '#', create the left child.
+            if(nodeValue != "#") {
+                TreeNode* leftChild = new TreeNode(stoi(nodeValue));
+                // Attach the newly created node to the current node.
+                currentNode->left = leftChild;
+                // Add the left child to the queue for further processing.
+                todo.push(leftChild);
+            }
+            // Extract the next token, which represents the right child.
+            getline(dataStream, nodeValue, ',');
+            // If the extracted value is not '#', create the right child.
+            if(nodeValue != "#") {
+                TreeNode* rightChild = new TreeNode(stoi(nodeValue));
+                // Attach the newly created node to the current node.
+                currentNode->right = rightChild;
+                // Add the right child to the queue for further processing.
+                todo.push(rightChild);
+            }
+        }
+        // Return the reconstructed binary tree.
+        return root;
+    }
+};
+
+//int main(){
+//    TreeNode* root = new TreeNode(1);
+//    root->left = new TreeNode(2);
+//    root->left->left = new TreeNode(4);
+//    root->left->left->left = new TreeNode(5);
+//    root->left->left->right = new TreeNode(6);
+//    root->right = new TreeNode(3);
+////    Codec* codec = new Codec();
+//    CodecTuf* codec = new CodecTuf();
+//    string serializeTree = codec->serialize(root);
+//    cout << serializeTree << endl;
+//    root = codec->deserialize(serializeTree);
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
