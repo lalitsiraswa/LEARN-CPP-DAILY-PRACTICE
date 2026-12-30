@@ -221,3 +221,249 @@ Tree_Node* lowestCommonAncestorTuf(Tree_Node* currentNode, Tree_Node* targetNode
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 450. Delete Node in a BST
+// Helper function to find a node with the given target value in a BST.
+// It also maintains a reference to the parent of the target node.
+//
+// Parameters:
+// currentNode : Current node being visited during BST traversal.
+// targetValue : Value of the node that we want to find.
+// parentNode  : Stores the parent of the current node.
+//
+// Returns:
+// Pointer to the target node if found.
+// nullptr if the target node does not exist.
+Tree_Node* findTreeNode(Tree_Node* currentNode, int targetValue, Tree_Node*& parentNode) {
+    // BASE CASE:
+    // If we reach a NULL node, it means the target value
+    // does not exist in the BST.
+    if(currentNode == nullptr){
+        return nullptr;
+    }
+    // If the current node contains the target value,
+    // we have found the node that needs to be deleted.
+    //
+    // Return the current node.
+    // Do not update parentNode because it already contains
+    // the parent of the current node.
+    if(currentNode->val == targetValue){
+        return currentNode;
+    }
+    // BST PROPERTY:
+    // All values smaller than the current node are present
+    // in its left subtree.
+    //
+    // Therefore, if the target value is smaller,
+    // search only in the left subtree.
+    if(targetValue < currentNode->val){
+        // Before moving to the left child,
+        // update parentNode with the current node.
+        //
+        // This is important because if the target is found
+        // in the next recursive call, we need its parent
+        // to reconnect the tree after deletion.
+        parentNode = currentNode;
+        return findTreeNode(currentNode->left, targetValue, parentNode);
+    }
+    // If the target value is greater than the current node,
+    // search only in the right subtree.
+    //
+    // Update parentNode before moving to the right child.
+    parentNode = currentNode;
+    return findTreeNode(currentNode->right, targetValue, parentNode);
+}
+
+// Function to delete a node with the given key from a BST.
+//
+// We first find the target node and its parent.
+// Then we reconnect the appropriate subtrees to maintain
+// the Binary Search Tree property.
+//
+// Finally, we delete the target node and return the updated root.
+Tree_Node* deleteNode(Tree_Node* root, int key) {
+    // Initially, we don't know the parent of the target node.
+    //
+    // If the target node itself is the root,
+    // its parent will remain nullptr.
+    Tree_Node* parentNode = nullptr;
+    // Find the target node and simultaneously store its parent.
+    //
+    // targetNode : Node that needs to be deleted.
+    // parentNode : Parent of the target node.
+    Tree_Node* targetNode = findTreeNode(root, key, parentNode);
+    // If targetNode is nullptr, the key does not exist.
+    // In that case, there is nothing to delete.
+    if(targetNode != nullptr){
+        // --------------------------------------------------
+        // CASE 1: THE TARGET NODE IS THE ROOT NODE.
+        // --------------------------------------------------
+        //
+        // If parentNode is nullptr, it means the target node
+        // is the root because the root has no parent.
+        //
+        // We need to update the root pointer after deletion.
+        if(parentNode == nullptr){
+            // CASE 1A:
+            // The target node has a right subtree.
+            //
+            // Instead of deleting the right subtree,
+            // we will make it the new root.
+            //
+            // However, we must first attach the target node's
+            // left subtree to the appropriate position
+            // in the right subtree.
+            if(targetNode->right != nullptr){
+                // Find the leftmost node in the target's
+                // right subtree.
+                //
+                // This is the inorder successor position:
+                // the smallest value in the right subtree.
+                Tree_Node* leftmostNode = targetNode->right;
+                // Keep moving left until we reach the
+                // leftmost node.
+                //
+                // This node is the correct position where
+                // we can attach the target's left subtree
+                // without violating the BST property.
+                while(leftmostNode->left != nullptr){
+                    leftmostNode = leftmostNode->left;
+                }
+                // Attach the target node's entire left subtree
+                // to the left side of the leftmost node.
+                //
+                // This preserves all the nodes from the
+                // original left subtree.
+                leftmostNode->left = targetNode->left;
+                // The target node is the root, so update root.
+                //
+                // Its right subtree becomes the new root.
+                root = targetNode->right;
+            }
+            else{
+                // CASE 1B:
+                // The target node does not have a right subtree.
+                //
+                // In this situation, its left subtree can
+                // directly become the new root.
+                //
+                // If the left subtree is also NULL,
+                // the tree becomes empty.
+                root = targetNode->left;
+            }
+        }
+        // --------------------------------------------------
+        // CASE 2: THE TARGET NODE IS NOT THE ROOT NODE.
+        // --------------------------------------------------
+        //
+        // Here, parentNode contains the parent of targetNode.
+        //
+        // We don't need to update the root pointer.
+        // Instead, we reconnect the appropriate child pointer
+        // of the parent node.
+        else{
+            // CASE 2A:
+            // The target node has a right subtree.
+            //
+            // We will connect the parent's appropriate child
+            // to the target node's right subtree.
+            //
+            // Before doing that, we must attach the target's
+            // left subtree to the leftmost node of its
+            // right subtree.
+            if(targetNode->right != nullptr){
+                // Start from the target node's right child.
+                Tree_Node* leftmostNode = targetNode->right;
+                // Find the leftmost node in the right subtree.
+                //
+                // This node is the smallest node in the
+                // target's right subtree.
+                while(leftmostNode->left != nullptr){
+                    leftmostNode = leftmostNode->left;
+                }
+                // Attach the target node's left subtree
+                // to the leftmost node.
+                //
+                // This ensures that no nodes from the
+                // target's left subtree are lost.
+                leftmostNode->left = targetNode->left;
+                // Now reconnect the target node's parent
+                // to the target node's right subtree.
+                //
+                // We must identify whether the target node
+                // is the left or right child of its parent.
+                if(targetNode->val > parentNode->val){
+                    // The target node is the RIGHT child
+                    // of its parent.
+                    //
+                    // Replace the parent's right pointer
+                    // with the target node's right subtree.
+                    parentNode->right = targetNode->right;
+                }
+                else{
+                    // The target node is the LEFT child
+                    // of its parent.
+                    //
+                    // Replace the parent's left pointer
+                    // with the target node's right subtree.
+                    parentNode->left = targetNode->right;
+                }
+            }
+            // CASE 2B:
+            // The target node does not have a right subtree.
+            //
+            // In this case, we don't need to find the
+            // leftmost node or perform any additional
+            // subtree attachment.
+            //
+            // We can directly connect the parent's child
+            // pointer to the target node's left subtree.
+            else{
+                if(targetNode->val > parentNode->val){
+                    // The target node is the RIGHT child
+                    // of its parent.
+                    //
+                    // Connect the parent's right pointer
+                    // directly to the target's left subtree.
+                    parentNode->right = targetNode->left;
+                }
+                else{
+                    // The target node is the LEFT child
+                    // of its parent.
+                    //
+                    // Connect the parent's left pointer
+                    // directly to the target's left subtree.
+                    parentNode->left = targetNode->left;
+                }
+            }
+        }
+        // IMPORTANT:
+        // All necessary pointers have now been reconnected.
+        //
+        // We can safely delete the target node.
+        //
+        // Deleting this node does not delete its child subtrees
+        // because Tree_Node pointers are raw pointers.
+        // Those subtrees remain accessible through the
+        // pointers we reconnected above.
+        delete targetNode;
+    }
+    // Return the updated root of the BST.
+    //
+    // The root may have changed if we deleted the original root.
+    // Otherwise, it remains the same.
+    return root;
+}
+
+//int main(){
+//    Tree_Node* root = new Tree_Node(4);
+//    root->right = new Tree_Node(7);
+//    root->right->left = new Tree_Node(6);
+//    root->right->left->left = new Tree_Node(5);
+//    root->right->right = new Tree_Node(8);
+//    root->right->right->right = new Tree_Node(9);
+//    root = deleteNode(root, 7);
+//    cout << root->val << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
