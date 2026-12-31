@@ -221,7 +221,7 @@ Tree_Node* lowestCommonAncestorTuf(Tree_Node* currentNode, Tree_Node* targetNode
 //}
 
 //----------------------------------------------//----------------------------------------------//
-// 450. Delete Node in a BST
+// 450. Delete Tree_Node in a BST
 // Helper function to find a node with the given target value in a BST.
 // It also maintains a reference to the parent of the target node.
 //
@@ -288,7 +288,7 @@ Tree_Node* deleteNode(Tree_Node* root, int key) {
     Tree_Node* parentNode = nullptr;
     // Find the target node and simultaneously store its parent.
     //
-    // targetNode : Node that needs to be deleted.
+    // targetNode : Tree_Node that needs to be deleted.
     // parentNode : Parent of the target node.
     Tree_Node* targetNode = findTreeNode(root, key, parentNode);
     // If targetNode is nullptr, the key does not exist.
@@ -463,6 +463,275 @@ Tree_Node* deleteNode(Tree_Node* root, int key) {
 //    root->right->right->right = new Tree_Node(9);
 //    root = deleteNode(root, 7);
 //    cout << root->val << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
+// Predecessor and Successor in BST - GFG
+// Performs an inorder traversal of the BST and stores all nodes
+// in a vector. Inorder traversal of a BST gives nodes in sorted order.
+void storeInorderNodes(Tree_Node* root, vector<Tree_Node*>& inorderNodes) {
+    // Base case: If the current node is NULL, there is nothing to process.
+    if(root == nullptr){
+        return;
+    }
+    // Step 1: Visit the left subtree first.
+    storeInorderNodes(root->left, inorderNodes);
+    // Step 2: Store the current node.
+    // Since this is inorder traversal, nodes are stored in sorted order.
+    inorderNodes.push_back(root);
+    // Step 3: Visit the right subtree.
+    storeInorderNodes(root->right, inorderNodes);
+}
+
+// Finds the predecessor and successor of the given key
+// using the sorted list of BST nodes.
+vector<Tree_Node*> findPredecessorAndSuccessor(Tree_Node* root, int key) {
+    // Stores all BST nodes in sorted order using inorder traversal.
+    vector<Tree_Node*> inorderNodes;
+    storeInorderNodes(root, inorderNodes);
+    // Initially, assume that predecessor and successor do not exist.
+    // INT_MIN and INT_MAX act as placeholder values.
+    Tree_Node* predecessorNode = new Tree_Node(INT_MIN);
+    Tree_Node* successorNode = new Tree_Node(INT_MAX);
+    // Traverse all nodes stored in sorted order.
+    for(auto currentNode : inorderNodes){
+        // Predecessor:
+        // The largest value that is strictly smaller than the given key.
+        // Update the predecessor whenever we find a smaller value
+        // that is greater than the previously selected predecessor.
+        if(currentNode->val < key && currentNode->val > predecessorNode->val){
+            predecessorNode = currentNode;
+        }
+        // Successor:
+        // The smallest value that is strictly greater than the given key.
+        // Update the successor whenever we find a greater value
+        // that is smaller than the previously selected successor.
+        if(currentNode->val > key && currentNode->val < successorNode->val){
+            successorNode = currentNode;
+        }
+    }
+    // If predecessor still contains INT_MIN, it means
+    // no node with a value smaller than the key was found.
+    if(predecessorNode->val == INT_MIN){
+        // Delete the temporary placeholder node to avoid memory leakage.
+        delete predecessorNode;
+        // Return nullptr because the predecessor does not exist.
+        predecessorNode = nullptr;
+    }
+    // If successor still contains INT_MAX, it means
+    // no node with a value greater than the key was found.
+    if(successorNode->val == INT_MAX){
+        // Delete the temporary placeholder node to avoid memory leakage.
+        delete successorNode;
+        // Return nullptr because the successor does not exist.
+        successorNode = nullptr;
+    }
+    // Return both nodes:
+    // Index 0 -> Predecessor
+    // Index 1 -> Successor
+    return {predecessorNode, successorNode};
+}
+
+//----------------------------------------------//
+// Helper function to find the predecessor and successor
+// of a given key in a Binary Search Tree.
+//
+// Parameters:
+// root            : Current node being visited.
+// key             : Target value for which we need predecessor and successor.
+// predecessorNode : Stores the closest value smaller than the key.
+// successorNode   : Stores the closest value greater than the key.
+//
+// Approach:
+// Traverse the entire BST using DFS and update the predecessor
+// and successor whenever we find a better candidate.
+void findPreSucHelper(Tree_Node* currentNode, int key, Tree_Node*& predecessorNode, Tree_Node*& successorNode) {
+    // BASE CASE:
+    // If the current node is NULL, there is no node to process.
+    if(currentNode == nullptr){
+        return;
+    }
+    // FIND PREDECESSOR:
+    // A predecessor must have a value smaller than the given key.
+    //
+    // We also check whether the current value is greater than
+    // the previously stored predecessor.
+    //
+    // This ensures that we always keep the closest smaller value.
+    //
+    // Example:
+    // key = 50
+    // Previously stored predecessor = 30
+    // Current node value = 40
+    //
+    // Since 40 < 50 and 40 > 30,
+    // update the predecessor to 40.
+    if(currentNode->val < key && currentNode->val > predecessorNode->val){
+        predecessorNode->val = currentNode->val;
+    }
+    // FIND SUCCESSOR:
+    // A successor must have a value greater than the given key.
+    //
+    // We also check whether the current value is smaller than
+    // the previously stored successor.
+    //
+    // This ensures that we always keep the closest greater value.
+    //
+    // Example:
+    // key = 50
+    // Previously stored successor = 70
+    // Current node value = 60
+    //
+    // Since 60 > 50 and 60 < 70,
+    // update the successor to 60.
+    if(currentNode->val > key && currentNode->val < successorNode->val){
+        successorNode->val = currentNode->val;
+    }
+    // Recursively traverse the left subtree.
+    // A better predecessor or successor might exist there.
+    findPreSucHelper(currentNode->left, key, predecessorNode, successorNode);
+    // Recursively traverse the right subtree.
+    // Continue searching for closer predecessor and successor values.
+    findPreSucHelper(currentNode->right, key, predecessorNode, successorNode);
+}
+
+// Function to find the predecessor and successor of a given key.
+//
+// Returns:
+// A vector containing two pointers:
+// Index 0 -> Predecessor
+// Index 1 -> Successor
+//
+// If either does not exist, its corresponding pointer is nullptr.
+vector<Tree_Node*> findPreSuc(Tree_Node* root, int key) {
+    // Initialize predecessor with INT_MIN.
+    //
+    // This acts as a placeholder indicating that
+    // we haven't found any predecessor yet.
+    Tree_Node* predecessorNode = new Tree_Node(INT_MIN);
+    // Initialize successor with INT_MAX.
+    //
+    // This acts as a placeholder indicating that
+    // we haven't found any successor yet.
+    Tree_Node* successorNode = new Tree_Node(INT_MAX);
+    // Traverse the BST and find the closest smaller
+    // and greater values relative to the given key.
+    findPreSucHelper(root, key, predecessorNode, successorNode);
+    // If predecessor is still INT_MIN,
+    // it means no predecessor was found.
+    if(predecessorNode->val == INT_MIN){
+        // Delete the temporary placeholder node to avoid memory leakage.
+        delete predecessorNode;
+        // Set predecessor to nullptr because no smaller
+        // value exists in the BST.
+        predecessorNode = nullptr;
+    }
+    // If successor is still INT_MAX,
+    // it means no successor was found.
+    if(successorNode->val == INT_MAX){
+        // Delete the temporary placeholder node to avoid memory leakage.
+        delete successorNode;
+        // Set successor to nullptr because no greater
+        // value exists in the BST.
+        successorNode = nullptr;
+    }
+    // Return both results:
+    // First element  -> Predecessor
+    // Second element -> Successor
+    return {predecessorNode, successorNode};
+}
+
+//----------------------------------------------//
+// Predecessor and Successor in BST - GFG
+// Approach: Find predecessor and successor directly using BST properties.
+vector<Tree_Node*> findPredecessorAndSuccessorTuf(Tree_Node* root, int key) {
+    // Initially, assume that predecessor and successor do not exist.
+    Tree_Node* predecessorNode = nullptr;
+    Tree_Node* successorNode = nullptr;
+    // Start searching for the given key from the root.
+    Tree_Node* currentNode = root;
+    // Traverse the BST until we find the key or reach a NULL node.
+    while(currentNode != nullptr){
+        // CASE 1: Current node's value is smaller than the key.
+        if(currentNode->val < key){
+            // Current node can be a potential predecessor.
+            // We keep moving right to find a larger value that is
+            // still smaller than the given key.
+            predecessorNode = currentNode;
+            // Move to the right subtree.
+            currentNode = currentNode->right;
+        }
+        // CASE 2: Current node's value is greater than the key.
+        else if(currentNode->val > key){
+            // Current node can be a potential successor.
+            // We keep moving left to find a smaller value that is
+            // still greater than the given key.
+            successorNode = currentNode;
+            // Move to the left subtree.
+            currentNode = currentNode->left;
+        }
+        // CASE 3: We found the node whose value matches the key.
+        else{
+            // FIND PREDECESSOR:
+            // If the current node has a left subtree,
+            // its predecessor will be the rightmost (maximum-valued)
+            // node in that left subtree.
+            if(currentNode->left){
+                // Start traversing from the left child.
+                Tree_Node* temp = currentNode->left;
+                // Keep moving right to find the maximum-valued node
+                // in the left subtree.
+                while(temp->right != nullptr){
+                    temp = temp->right;
+                }
+                // The rightmost node is the predecessor.
+                predecessorNode = temp;
+            }
+            // FIND SUCCESSOR:
+            // If the current node has a right subtree,
+            // its successor will be the leftmost (minimum-valued)
+            // node in that right subtree.
+            if(currentNode->right){
+                // Start traversing from the right child.
+                Tree_Node* temp = currentNode->right;
+                // Keep moving left to find the minimum-valued node
+                // in the right subtree.
+                while(temp->left != nullptr){
+                    temp = temp->left;
+                }
+                // The leftmost node is the successor.
+                successorNode = temp;
+            }
+            // Both predecessor and successor have been determined.
+            // No further traversal is required.
+            break;
+        }
+    }
+    // Return both nodes:
+    // Index 0 -> Predecessor
+    // Index 1 -> Successor
+    return {predecessorNode, successorNode};
+}
+
+//int main(){
+//    Tree_Node* root = new Tree_Node(50);
+//    root->left = new Tree_Node(30);
+//    root->left->left = new Tree_Node(20);
+//    root->left->right = new Tree_Node(40);
+//    root->right = new Tree_Node(70);
+//    root->right->left = new Tree_Node(60);
+//    root->right->right = new Tree_Node(80);
+//    vector<Tree_Node*> preSuc = findPredecessorAndSuccessorTuf(root, 45);
+//    for(auto node : preSuc){
+//        if(node != nullptr){
+//            cout << " " <<  node->val << " ";
+//        }
+//        else{
+//            cout << " NULL ";
+//        }
+//    }
+//    cout << endl;
 //    return 0;
 //}
 
