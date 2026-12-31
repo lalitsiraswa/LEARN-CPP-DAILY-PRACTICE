@@ -221,7 +221,7 @@ Tree_Node* lowestCommonAncestorTuf(Tree_Node* currentNode, Tree_Node* targetNode
 //}
 
 //----------------------------------------------//----------------------------------------------//
-// 450. Delete Tree_Node in a BST
+// 450. Delete Node in a BST
 // Helper function to find a node with the given target value in a BST.
 // It also maintains a reference to the parent of the target node.
 //
@@ -288,7 +288,7 @@ Tree_Node* deleteNode(Tree_Node* root, int key) {
     Tree_Node* parentNode = nullptr;
     // Find the target node and simultaneously store its parent.
     //
-    // targetNode : Tree_Node that needs to be deleted.
+    // targetNode : Node that needs to be deleted.
     // parentNode : Parent of the target node.
     Tree_Node* targetNode = findTreeNode(root, key, parentNode);
     // If targetNode is nullptr, the key does not exist.
