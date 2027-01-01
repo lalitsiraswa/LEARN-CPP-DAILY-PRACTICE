@@ -736,3 +736,96 @@ vector<Tree_Node*> findPredecessorAndSuccessorTuf(Tree_Node* root, int key) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 230. Kth Smallest Element in a BST
+// Performs inorder traversal of the BST and stores node values
+// in a vector. Inorder traversal of a BST produces values in
+// ascending sorted order.
+void storeInorderValues(Tree_Node* root, vector<int>& inorderValues) {
+    // Base case: If the current node is NULL, return.
+    if(root == nullptr){
+        return;
+    }
+    // Step 1: Visit the left subtree first.
+    // All values in the left subtree are smaller than the current node.
+    storeInorderValues(root->left, inorderValues);
+    // Step 2: Store the current node's value.
+    // This ensures values are added in ascending order.
+    inorderValues.push_back(root->val);
+    // Step 3: Visit the right subtree.
+    // All values in the right subtree are greater than the current node.
+    storeInorderValues(root->right, inorderValues);
+}
+
+// Returns the Kth smallest element in the BST.
+int kthSmallest(Tree_Node* root, int k) {
+    // Stores all BST node values in ascending sorted order.
+    vector<int> inorderValues;
+    // Generate the sorted list using inorder traversal.
+    storeInorderValues(root, inorderValues);
+    // Since vector indexing starts from 0,
+    // the Kth smallest element is available at index (k - 1).
+    return inorderValues[k - 1];
+}
+
+//----------------------------------------------//
+// 230. Kth Smallest Element in a BST
+// Approach: Inorder Traversal with Early Termination
+// Performs inorder traversal and finds the Kth smallest element.
+// Returns true if the Kth smallest element has been found,
+// otherwise returns false.
+bool findKthSmallestHelper(Tree_Node* root, int& remainingK, int& kthSmallestValue) {
+    // Base case: If the current node is NULL,
+    // there is no node to process.
+    if(root == nullptr){
+        return false;
+    }
+    // Step 1: Visit the left subtree first.
+    // Inorder traversal processes nodes in ascending order.
+    // If the Kth smallest element is found in the left subtree,
+    // immediately stop further traversal.
+    if(findKthSmallestHelper(root->left, remainingK, kthSmallestValue)){
+        return true;
+    }
+    // Step 2: Process the current node.
+    // Decrease K because we have visited one node in sorted order.
+    remainingK -= 1;
+    // If K becomes 0, the current node is the Kth smallest element.
+    if(remainingK == 0){
+        // Store the answer.
+        kthSmallestValue = root->val;
+        // Return true to indicate that the answer has been found.
+        return true;
+    }
+    // Step 3: Visit the right subtree.
+    // Continue searching only if the Kth smallest element
+    // has not yet been found.
+    if(findKthSmallestHelper(root->right, remainingK, kthSmallestValue)){
+        return true;
+    }
+    // The Kth smallest element has not been found yet.
+    return false;
+}
+
+// Returns the Kth smallest element in the BST.
+int kthSmallest01(Tree_Node* root, int k) {
+    // Stores the final Kth smallest element.
+    int kthSmallestValue;
+    // Start inorder traversal and pass K by reference
+    // so its value can be updated across recursive calls.
+    findKthSmallestHelper(root, k, kthSmallestValue);
+    // Return the Kth smallest element.
+    return kthSmallestValue;
+}
+
+//int main(){
+//    Tree_Node* root = new Tree_Node(5);
+//    root->left = new Tree_Node(3);
+//    root->left->left = new Tree_Node(2);
+//    root->left->right = new Tree_Node(4);
+//    root->left->left->left = new Tree_Node(1);
+//    root->right = new Tree_Node(6);
+//    cout << kthSmallest01(root, 2) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
