@@ -829,3 +829,102 @@ int kthSmallest01(Tree_Node* root, int k) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// Kth Largest in BST - GFG
+// Performs reverse inorder traversal of the BST and stores node values
+// in a vector. Reverse inorder traversal (Right -> Root -> Left)
+// produces values in descending sorted order.
+void storeReverseInorderValues(Tree_Node* root, vector<int>& reverseInorderValues) {
+    // Base case: If the current node is NULL, there is nothing to process.
+    if(root == nullptr){
+        return;
+    }
+    // Step 1: Visit the right subtree first.
+    // In a BST, the right subtree contains greater values.
+    storeReverseInorderValues(root->right, reverseInorderValues);
+    // Step 2: Store the current node's value.
+    // This ensures values are stored in descending order.
+    reverseInorderValues.push_back(root->val);
+    // Step 3: Visit the left subtree.
+    // The left subtree contains smaller values.
+    storeReverseInorderValues(root->left, reverseInorderValues);
+}
+
+// Returns the Kth largest element in the BST.
+int kthLargest(Tree_Node* root, int k) {
+    // Stores all BST node values in descending sorted order.
+    vector<int> reverseInorderValues;
+    // Generate the descending sorted list using reverse inorder traversal.
+    storeReverseInorderValues(root, reverseInorderValues);
+    // Since vector indexing starts from 0,
+    // the Kth largest element is available at index (k - 1).
+    return reverseInorderValues[k - 1];
+}
+
+//----------------------------------------------//
+// Kth Largest in BST - GFG
+// Approach: Reverse Inorder Traversal with Early Termination
+// Performs reverse inorder traversal (Right -> Root -> Left)
+// and finds the Kth largest element.
+//
+// Returns true if the Kth largest element is found,
+// otherwise returns false.
+bool findKthLargestHelper(Tree_Node* root, int& remainingK, int& kthLargestValue) {
+    // Base case: If the current node is NULL,
+    // there is no node to process.
+    if(root == nullptr){
+        return false;
+    }
+    // Step 1: Visit the right subtree first.
+    // In a BST, the right subtree contains greater values.
+    // If the Kth largest element is found in the right subtree,
+    // immediately stop further traversal.
+    if(findKthLargestHelper(root->right, remainingK, kthLargestValue)){
+        return true;
+    }
+    // Step 2: Process the current node.
+    // Decrease K because we have visited one node
+    // in descending sorted order.
+    remainingK -= 1;
+    // If K becomes 0, the current node is the Kth largest element.
+    if(remainingK == 0){
+        // Store the answer.
+        kthLargestValue = root->val;
+        // Return true to indicate that the answer has been found.
+        return true;
+    }
+    // Step 3: Visit the left subtree.
+    // Continue searching only if the Kth largest element
+    // has not yet been found.
+    if(findKthLargestHelper(root->left, remainingK, kthLargestValue)){
+        return true;
+    }
+    // The Kth largest element has not been found yet.
+    return false;
+}
+
+// Returns the Kth largest element in the BST.
+int kthLargest01(Tree_Node* root, int k) {
+    // Stores the final Kth largest element.
+    int kthLargestValue;
+    // Start reverse inorder traversal.
+    // K is passed by reference so its value is updated
+    // across all recursive calls.
+    findKthLargestHelper(root, k, kthLargestValue);
+    // Return the Kth largest element.
+    return kthLargestValue;
+}
+
+//int main(){
+//    Tree_Node* root = new Tree_Node(10);
+//    root->left = new Tree_Node(2);
+//    root->left->left = new Tree_Node(1);
+//    root->left->right = new Tree_Node(5);
+//    root->left->right->left = new Tree_Node(3);
+//    root->left->right->right = new Tree_Node(6);
+//    root->left->right->left->right = new Tree_Node(4);
+//    root->right = new Tree_Node(11);
+//    cout << kthLargest01(root, 7) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
