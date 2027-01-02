@@ -1054,8 +1054,8 @@ bool isValidBST01(Tree_Node* root) {
               10      15
              /  \    /  \
             7   12  14   17
-             \             /
-              9           16
+             \          /
+              9        16
              /
             8
 */
