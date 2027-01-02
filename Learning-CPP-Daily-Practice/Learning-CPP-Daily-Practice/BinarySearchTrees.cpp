@@ -928,3 +928,205 @@ int kthLargest01(Tree_Node* root, int k) {
 //}
 
 //----------------------------------------------//----------------------------------------------//
+// 98. Validate Binary Search Tree
+// Approach: Inorder Traversal + Sorted Order Validation
+// Performs inorder traversal of the binary tree and stores
+// all node values in a vector.
+//
+// Inorder traversal of a valid BST produces values
+// in strictly increasing order.
+void storeInorderValuesHelper(Tree_Node* root, vector<int>& inorderValues) {
+    // Base case: If the current node is NULL,
+    // there is nothing to process.
+    if(root == nullptr){
+        return;
+    }
+    // Step 1: Visit the left subtree first.
+    storeInorderValuesHelper(root->left, inorderValues);
+    // Step 2: Store the current node's value.
+    // Inorder traversal visits nodes in Left -> Root -> Right order.
+    inorderValues.push_back(root->val);
+    // Step 3: Visit the right subtree.
+    storeInorderValuesHelper(root->right, inorderValues);
+}
+
+// Checks whether the given binary tree is a valid BST.
+bool isValidBST(Tree_Node* root) {
+    // Stores all node values in inorder traversal order.
+    vector<int> inorderValues;
+    // Generate the inorder traversal of the binary tree.
+    storeInorderValuesHelper(root, inorderValues);
+    // A valid BST must have strictly increasing values
+    // in its inorder traversal.
+    //
+    // Start from index 1 and compare each element
+    // with its previous element.
+    for(int i = 1; i < inorderValues.size(); i++){
+        // If the previous value is greater than or equal
+        // to the current value, the sequence is not strictly
+        // increasing, which means the tree is not a valid BST.
+        if(inorderValues[i - 1] >= inorderValues[i]){
+            return false;
+        }
+    }
+    // If all consecutive elements are in strictly increasing
+    // order, the binary tree is a valid BST.
+    return true;
+}
+
+//----------------------------------------------//
+// 98. Validate Binary Search Tree
+// Approach: Inorder Traversal + Previous Node Tracking
+// Performs inorder traversal and checks whether node values
+// are in strictly increasing order.
+//
+// Returns true if the tree satisfies BST properties,
+// otherwise returns false.
+
+// DRY - RUN
+//    5
+//     \
+//      10
+//     /
+//    8
+//     \
+//      9
+//       \
+//        12
+bool validateBSTHelper(Tree_Node* root, Tree_Node*& previousInorderNode) {
+    // Base case: An empty subtree is considered a valid BST.
+    if(root == nullptr){
+        return true;
+    }
+    // Step 1: Validate the left subtree first.
+    // Inorder traversal follows Left -> Root -> Right.
+    // If the left subtree is invalid, the entire tree is invalid.
+    if(!validateBSTHelper(root->left, previousInorderNode)){
+        return false;
+    }
+    // Step 2: Validate the current node against the previously
+    // visited node in inorder traversal.
+    //
+    // In a valid BST, inorder traversal must produce values
+    // in strictly increasing order.
+    //
+    // If the previous node's value is greater than or equal
+    // to the current node's value, the BST is invalid.
+    if(previousInorderNode != nullptr && previousInorderNode->val >= root->val){
+        return false;
+    }
+    // Update the previous inorder node to the current nod e.
+    // This node will be compared with the next visited node.
+    previousInorderNode = root;
+    // Step 3: Validate the right subtree.
+    // If the right subtree is invalid, the entire tree is invalid.
+    if(!validateBSTHelper(root->right, previousInorderNode)){
+        return false;
+    }
+    // Both left and right subtrees are valid,
+    // and the current node maintains the required ordering.
+    return true;
+}
+
+// Checks whether the given binary tree is a valid BST.
+bool isValidBST01(Tree_Node* root) {
+    // Initially, no node has been visited during inorder traversal.
+    Tree_Node* previousInorderNode = nullptr;
+    // Start validation using inorder traversal.
+    return validateBSTHelper(root, previousInorderNode);
+}
+
+//int main(){
+//    Tree_Node* root = new Tree_Node(5);
+//    root->right = new Tree_Node(10);
+//    root->right->left = new Tree_Node(8);
+//    root->right->left->right = new Tree_Node(9);
+//    root->right->left->right->right = new Tree_Node(12);
+//    cout << isValidBST01(root) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//
+// DRY-RUN
+/*
+                  13
+                /    \
+              10      15
+             /  \    /  \
+            7   12  14   17
+             \             /
+              9           16
+             /
+            8
+*/
+// Helper function to validate whether a binary tree follows BST properties.
+// minAllowedNode represents the lower boundary (exclusive).
+// maxAllowedNode represents the upper boundary (exclusive).
+bool isValidBSTHelper(Tree_Node* root, Tree_Node* minAllowedNode, Tree_Node* maxAllowedNode) {
+    // An empty tree is always a valid Binary Search Tree.
+    if (root == nullptr) {
+        return true;
+    }
+    // Check whether the current node violates the allowed value range.
+    //
+    // If minAllowedNode exists, the current node's value
+    // must be strictly greater than minAllowedNode->val.
+    //
+    // If maxAllowedNode exists, the current node's value
+    // must be strictly smaller than maxAllowedNode->val.
+    //
+    // If either condition is violated, the tree is not a valid BST.
+    if ((minAllowedNode != nullptr && root->val <= minAllowedNode->val) ||
+        (maxAllowedNode != nullptr && root->val >= maxAllowedNode->val)) {
+        return false;
+    }
+    // Validate the left subtree.
+    //
+    // Every node in the left subtree must be:
+    // 1. Greater than the existing lower boundary.
+    // 2. Smaller than the current root node.
+    //
+    // Therefore, we keep minAllowedNode unchanged
+    // and update maxAllowedNode to the current root.
+    if (!isValidBSTHelper(root->left, minAllowedNode, root)) {
+        return false;
+    }
+    // Validate the right subtree.
+    //
+    // Every node in the right subtree must be:
+    // 1. Greater than the current root node.
+    // 2. Smaller than the existing upper boundary.
+    //
+    // Therefore, we update minAllowedNode to the current root
+    // and keep maxAllowedNode unchanged.
+    if (!isValidBSTHelper(root->right, root, maxAllowedNode)) {
+        return false;
+    }
+    // If the current node and both its subtrees satisfy
+    // their respective value ranges, the tree is a valid BST.
+    return true;
+}
+
+// Main function to check whether the given binary tree is a valid BST.
+bool isValidBSTByMaintainRange(Tree_Node* root) {
+    // Initially, there are no lower or upper boundaries.
+    // The root node can have any integer value.
+    return isValidBSTHelper(root, nullptr, nullptr);
+}
+
+//int main(){
+//    Tree_Node* root = new Tree_Node(13);
+//    root->left = new Tree_Node(10);
+//    root->left->right = new Tree_Node(12);
+//    root->left->left = new Tree_Node(7);
+//    root->left->left->right = new Tree_Node(9);
+//    root->left->left->right->left = new Tree_Node(8);
+//    root->right = new Tree_Node(15);
+//    root->right->left = new Tree_Node(14);
+//    root->right->right = new Tree_Node(17);
+//    root->right->right->left = new Tree_Node(16);
+//    cout << isValidBSTByMaintainRange(root) << endl;
+//    return 0;
+//}
+
+//----------------------------------------------//----------------------------------------------//
